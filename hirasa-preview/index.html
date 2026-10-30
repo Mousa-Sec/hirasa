@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hirasa — the guardian coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root,:root[data-theme="dark"]{
+    --ink:#14181f;--raised:#1b212b;--sunken:#0f131a;--line:#2a313d;--line-strong:#3a4454;
+    --text:#e6e9ee;--dim:#949cab;--faint:#5f6878;
+    --amber:#e8a33d;--amber-ink:#3a2a0f;--amber-soft:rgba(232,163,61,.12);--amber-line:rgba(232,163,61,.35);
+    --teal:#4bc2a8;--teal-soft:rgba(75,194,168,.12);--red:#e5604d;--red-soft:rgba(229,96,77,.12);
+    --blue:#5aa9e6;--blue-soft:rgba(90,169,230,.12);--violet:#a98fe0;--violet-soft:rgba(169,143,224,.12);
+    --rose:#e68fb0;--green:#7bc86c;--shadow:rgba(0,0,0,.45);
+  }
+  :root[data-theme="light"]{
+    --ink:#f4f6f9;--raised:#fff;--sunken:#eef1f5;--line:#d9dee6;--line-strong:#c2c9d4;
+    --text:#1a2230;--dim:#5a6576;--faint:#8b94a3;
+    --amber:#b9791a;--amber-ink:#fff6e8;--amber-soft:rgba(185,121,26,.1);--amber-line:rgba(185,121,26,.35);
+    --teal:#1f9c82;--teal-soft:rgba(31,156,130,.1);--red:#cc4433;--red-soft:rgba(204,68,51,.1);
+    --blue:#2f7fc4;--blue-soft:rgba(47,127,196,.1);--violet:#7a5cc0;--violet-soft:rgba(122,92,192,.1);
+    --rose:#c25d86;--green:#4f9e3f;--shadow:rgba(20,30,50,.12);
+  }
+  :root[data-contrast="high"]{--line:var(--text);--line-strong:var(--text);--dim:var(--text);--faint:var(--text);}
+  :root[data-contrast="high"][data-theme="dark"]{--text:#fff;} :root[data-contrast="high"][data-theme="light"]{--text:#000;}
+  :root{--fd:"Space Grotesk",system-ui,sans-serif;--fb:"Inter",system-ui,sans-serif;--fm:"JetBrains Mono",monospace;
+    box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  :root[data-font="readable"]{--fb:"Atkinson Hyperlegible",system-ui,sans-serif;--fd:"Atkinson Hyperlegible",system-ui,sans-serif;}
+  :root[data-size="lg"]{font-size:17px;} :root[data-size="xl"]{font-size:19px;}
+  :root[data-motion="off"] *{transition:none!important;animation:none!important;}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;}
+  h1,h2,h3,h4{font-family:var(--fd);margin:0;line-height:1.14;letter-spacing:-.01em;font-weight:600;}
+  code,.mono{font-family:var(--fm);}
+  button{font-family:var(--fb);cursor:pointer;border:none;background:none;color:inherit;}
+  a{color:var(--amber);cursor:pointer;} :focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--ink);border-bottom:1px solid var(--line);}
+  /* --- cleaned-up logo: shield mark (amber) + solid wordmark --- */
+  .wm{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .wm .mark{width:32px;height:32px;border-radius:9px;background:var(--amber-soft);border:1px solid var(--amber-line);display:grid;place-items:center;}
+  .wm .g{font-family:var(--fd);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--text);}
+  .wm .tag{font-size:11px;color:var(--faint);font-family:var(--fm);margin-left:2px;}
+  @media(max-width:640px){.wm .tag{display:none;}}
+  .spacer{flex:1;}
+  .navlink{font-size:13.5px;color:var(--dim);padding:7px 10px;border-radius:8px;}
+  .navlink:hover{color:var(--amber);background:var(--amber-soft);}
+  .iconbtn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);background:var(--raised);}
+  .iconbtn:hover{border-color:var(--amber-line);color:var(--amber);}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--fm);font-size:12px;color:var(--dim);padding:7px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;}
+  .pill:hover{border-color:var(--amber-line);}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);} .dot.ok{background:var(--teal);box-shadow:0 0 0 3px var(--teal-soft);} .dot.off{background:var(--red);box-shadow:0 0 0 3px var(--red-soft);}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:30px 22px 110px;}
+  .crumb{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:12px;color:var(--faint);margin-bottom:22px;flex-wrap:wrap;}
+  .crumb a:hover{color:var(--amber);} .crumb .sep{color:var(--faint);}
+
+  .hero{margin-bottom:26px;}
+  .hero .ey{font-family:var(--fm);font-size:12px;color:var(--amber);margin-bottom:10px;}
+  .hero h1{font-size:33px;max-width:680px;margin-bottom:12px;} .hero h1 .a{color:var(--amber);}
+  .hero p{color:var(--dim);font-size:16px;max-width:620px;}
+  .rec,.continue{display:flex;align-items:center;gap:18px;border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+  .rec{background:linear-gradient(90deg,var(--teal-soft),transparent);border:1px solid var(--teal);}
+  .continue{background:linear-gradient(90deg,var(--amber-soft),transparent);border:1px solid var(--amber-line);}
+  .rec .ic,.continue .ic{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;}
+  .rec .ic{background:var(--teal-soft);border:1px solid var(--teal);color:var(--teal);} .continue .ic{background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber);}
+  .rec .meta,.continue .meta{flex:1;} .rec .k{font-family:var(--fm);font-size:11px;color:var(--teal);margin-bottom:3px;} .continue .k{font-family:var(--fm);font-size:11px;color:var(--amber);margin-bottom:3px;}
+  .rec .t,.continue .t{font-family:var(--fd);font-weight:600;font-size:17px;} .rec .sub,.continue .sub{color:var(--dim);font-size:13px;}
+  .rec .go,.continue .go{font-weight:600;font-size:13px;} .rec .go{color:var(--teal);} .continue .go{color:var(--amber);}
+
+  .group-lbl{display:flex;align-items:baseline;gap:12px;margin:36px 0 15px;padding-bottom:9px;border-bottom:1px solid var(--line);}
+  .group-lbl h2{font-size:15px;letter-spacing:.03em;} .group-lbl .d{font-family:var(--fm);font-size:12px;color:var(--faint);}
+
+  .paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;}
+  .path{text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:13px;transition:border-color .15s,transform .15s;position:relative;box-shadow:0 1px 3px var(--shadow);}
+  .path:hover{border-color:var(--line-strong);transform:translateY(-2px);} .path:hover .go{color:var(--amber);}
+  .path .top{display:flex;align-items:center;gap:13px;}
+  .path .ic{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;}
+  .path .ttl{font-family:var(--fd);font-weight:600;font-size:18px;}
+  .path .careers{font-family:var(--fm);font-size:11px;color:var(--faint);margin-top:2px;}
+  .path .blurb{color:var(--dim);font-size:14px;flex:1;}
+  .levels{display:flex;gap:6px;} .lvl{flex:1;} .lvl .bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;} .lvl .bar i{display:block;height:100%;border-radius:3px;background:var(--amber);} .lvl .nm{font-family:var(--fm);font-size:10px;color:var(--faint);margin-top:5px;}
+  .path .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;}
+  .path .stat{font-family:var(--fm);font-size:12px;color:var(--faint);} .path .go{font-size:13px;font-weight:600;color:var(--dim);}
+  .badge{position:absolute;top:14px;right:14px;font-family:var(--fm);font-size:10px;border-radius:999px;padding:3px 9px;}
+  .badge.dev{color:var(--faint);border:1px solid var(--line);} .badge.ready{color:var(--teal);border:1px solid var(--teal);}
+
+  /* feature tiles (interview etc.) */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .tile{text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:18px;display:flex;gap:14px;align-items:center;transition:border-color .15s,transform .15s;box-shadow:0 1px 3px var(--shadow);}
+  .tile:hover{border-color:var(--line-strong);transform:translateY(-2px);}
+  .tile .ic{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;font-size:20px;background:var(--amber-soft);border:1px solid var(--amber-line);}
+  .tile .ttl{font-family:var(--fd);font-weight:600;font-size:16px;} .tile .d{color:var(--dim);font-size:13px;}
+
+  .track-hd{display:flex;align-items:center;gap:16px;margin-bottom:8px;}
+  .track-hd .ic{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;}
+  .track-hd h1{font-size:28px;} .track-hd .blurb{color:var(--dim);font-size:15px;margin-top:3px;}
+  .track-progress{font-family:var(--fm);font-size:12px;color:var(--faint);margin-bottom:22px;}
+  .careers-card{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:26px;}
+  .careers-card .h{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:600;font-size:15px;margin-bottom:6px;}
+  .careers-card .intro{color:var(--dim);font-size:13.5px;margin-bottom:12px;}
+  .roles{display:flex;flex-wrap:wrap;gap:8px;} .role{font-family:var(--fm);font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--dim);}
+  .careers-card .note{font-family:var(--fm);font-size:11px;color:var(--faint);margin-top:12px;}
+
+  .band-hd{display:flex;align-items:center;gap:10px;margin:26px 0 4px;flex-wrap:wrap;}
+  .band-hd .tag{font-family:var(--fm);font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);}
+  .band-hd .tag.f{color:var(--teal);border-color:var(--teal);} .band-hd .tag.c{color:var(--amber);border-color:var(--amber-line);} .band-hd .tag.a{color:var(--rose);border-color:var(--rose);}
+  .band-hd .lab{font-family:var(--fd);font-weight:600;font-size:15px;} .band-hd .dsc{color:var(--faint);font-size:12.5px;}
+  .spine{position:relative;margin-left:16px;padding-left:28px;}
+  .spine::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--line);}
+  .node{position:relative;margin:10px 0;}
+  .node::before{content:"";position:absolute;left:-33px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--line-strong);}
+  .node.done::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft);}
+  .node.rec::before{border-color:var(--amber);box-shadow:0 0 0 4px var(--amber-soft);}
+  .lcard{width:100%;text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:11px;padding:15px 17px;display:flex;align-items:center;gap:14px;transition:border-color .15s,transform .15s;box-shadow:0 1px 2px var(--shadow);}
+  .lcard:hover{border-color:var(--line-strong);transform:translateX(2px);}
+  .lcard .type{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;font-size:16px;border:1px solid var(--line);}
+  .lcard .body{flex:1;} .lcard .ttl{font-family:var(--fd);font-weight:600;font-size:15px;} .lcard .meta{font-family:var(--fm);font-size:11px;color:var(--faint);margin-top:2px;}
+  .lcard .state{font-family:var(--fm);font-size:11px;color:var(--faint);} .lcard .state.done{color:var(--teal);} .lcard .state.rec{color:var(--amber);}
+
+  .lesson-hd{margin-bottom:20px;} .lesson-hd .kind{font-family:var(--fm);font-size:12px;color:var(--amber);margin-bottom:8px;}
+  .lesson-hd h1{font-size:27px;margin-bottom:8px;} .lesson-hd p{color:var(--dim);max-width:640px;}
+  .panel{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 1px 3px var(--shadow);}
+  .ph{border:1px dashed var(--line-strong);border-radius:10px;padding:30px;text-align:center;color:var(--faint);font-family:var(--fm);font-size:13px;background:var(--sunken);line-height:1.7;}
+  .complete-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);}
+  .btn{background:var(--amber);color:var(--amber-ink);font-weight:600;border-radius:8px;padding:10px 18px;font-size:14px;}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);} .btn.ghost:hover{border-color:var(--amber-line);color:var(--amber);}
+  .btn.teal{background:var(--teal);color:#07231d;} :root[data-theme="light"] .btn.teal{color:#fff;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  /* onboarding + model setup */
+  .onb{max-width:640px;margin:36px auto;}
+  .onb .brand{text-align:center;margin-bottom:24px;}
+  .onb .brand .g{font-family:var(--fd);font-weight:700;font-size:28px;display:inline-flex;align-items:center;gap:10px;}
+  .onb .brand .mk{width:34px;height:34px;border-radius:9px;background:var(--amber-soft);border:1px solid var(--amber-line);display:inline-grid;place-items:center;}
+  .onb .brand p{color:var(--dim);margin-top:8px;}
+  .onb-card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 2px 10px var(--shadow);}
+  .onb-dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px;}
+  .onb-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);} .onb-dots i.on{background:var(--amber);} .onb-dots i.done{background:var(--teal);}
+  .onb-q{font-family:var(--fd);font-weight:600;font-size:21px;margin-bottom:6px;text-align:center;}
+  .onb-sub{color:var(--faint);font-size:13px;text-align:center;margin-bottom:22px;}
+  .onb-opts{display:flex;flex-direction:column;gap:10px;}
+  .onb-opt{text-align:left;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px;color:var(--text);transition:border-color .12s,background .12s;display:flex;align-items:center;gap:12px;}
+  .onb-opt:hover{border-color:var(--line-strong);} .onb-opt.sel{border-color:var(--amber-line);background:var(--amber-soft);}
+  .onb-opt .chk{width:18px;height:18px;border-radius:5px;border:1px solid var(--line-strong);flex-shrink:0;display:grid;place-items:center;font-size:12px;color:var(--amber-ink);}
+  .onb-opt.sel .chk{background:var(--amber);border-color:var(--amber);}
+  .onb-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;}
+  .onb-hint{text-align:center;color:var(--faint);font-size:12px;font-family:var(--fm);margin-top:16px;}
+
+  /* model setup specifics */
+  .mdl-rec{border:1px solid var(--amber-line);background:var(--amber-soft);border-radius:12px;padding:18px;margin:16px 0;}
+  .mdl-rec .k{font-family:var(--fm);font-size:11px;color:var(--amber);margin-bottom:4px;}
+  .mdl-rec .nm{font-family:var(--fd);font-weight:700;font-size:20px;}
+  .mdl-rec .meta{color:var(--dim);font-size:13px;margin:2px 0 12px;}
+  .mdl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);}
+  .mdl-row .l .n{font-family:var(--fd);font-weight:600;font-size:14px;} .mdl-row .l .s{font-family:var(--fm);font-size:11px;color:var(--faint);}
+  .mdl-btn{font-size:12.5px;padding:7px 13px;border-radius:7px;border:1px solid var(--line);color:var(--dim);background:var(--sunken);}
+  .mdl-btn:hover{border-color:var(--amber-line);color:var(--amber);}
+  .mdl-btn.use{background:var(--amber);color:var(--amber-ink);border:none;font-weight:600;} .mdl-btn.active{background:var(--teal);color:#07231d;border:none;font-weight:600;}
+  .prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px;display:none;} .prog i{display:block;height:100%;background:var(--amber);width:0;transition:width .2s;}
+  .prog-txt{font-family:var(--fm);font-size:11px;color:var(--faint);margin-top:5px;display:none;}
+  .banner{border:1px solid var(--red);background:var(--red-soft);border-radius:9px;padding:11px 14px;font-size:13px;margin:12px 0;}
+
+  /* interview */
+  .iv-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+  .iv-cat{text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:18px;transition:border-color .15s,transform .15s;box-shadow:0 1px 3px var(--shadow);}
+  .iv-cat:hover{border-color:var(--line-strong);transform:translateY(-2px);}
+  .iv-cat .ic{font-size:22px;margin-bottom:8px;} .iv-cat .ttl{font-family:var(--fd);font-weight:600;font-size:16px;} .iv-cat .d{color:var(--faint);font-family:var(--fm);font-size:11px;margin-top:3px;}
+  .qcard{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;}
+  .qcard .q{font-family:var(--fd);font-weight:600;font-size:16px;margin-bottom:4px;}
+  .qcard .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .qcard .ans{display:none;margin-top:12px;padding:13px 15px;background:var(--sunken);border-left:2px solid var(--teal);border-radius:0 7px 7px 0;color:var(--dim);font-size:14px;line-height:1.6;}
+  .qcard.open .ans{display:block;}
+
+  /* settings drawer */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;} .backdrop.show{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,92vw);background:var(--raised);border-left:1px solid var(--line);z-index:50;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column;box-shadow:-8px 0 30px var(--shadow);} .drawer.show{transform:translateX(0);}
+  .drawer-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);} .drawer-hd h3{font-size:16px;} .drawer-hd .x{color:var(--dim);font-size:20px;width:32px;height:32px;border-radius:7px;} .drawer-hd .x:hover{background:var(--sunken);color:var(--text);}
+  .drawer-body{flex:1;overflow-y:auto;padding:18px;}
+  .set-group{margin-bottom:22px;} .set-group .lbl{font-family:var(--fm);font-size:11px;color:var(--faint);letter-spacing:.04em;margin-bottom:10px;}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;} .seg button{flex:1;min-width:72px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:13px;background:var(--sunken);} .seg button.on{border-color:var(--amber-line);color:var(--amber);background:var(--amber-soft);font-weight:600;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);} .toggle-row .tt{font-size:14px;} .toggle-row .td{font-size:12px;color:var(--faint);}
+  .switch{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex-shrink:0;transition:background .15s;} .switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--text);transition:left .15s;} .switch.on{background:var(--amber);} .switch.on i{left:21px;background:var(--amber-ink);}
+  .danger{color:var(--red);font-size:13px;border:1px solid var(--red);border-radius:8px;padding:9px 12px;background:transparent;width:100%;margin-top:8px;}
+  .mini-model{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;}
+  .mini-model .use{font-size:11.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);color:var(--dim);} .mini-model .use.active{background:var(--teal);color:#07231d;border:none;font-weight:600;}
+  .wordmark{display:flex;flex-direction:column;line-height:1.08;}
+  .wordmark .g{font-family:var(--fd);font-weight:700;font-size:19px;letter-spacing:-.01em;color:var(--text);}
+  .wordmark .tag{font-size:10px;color:var(--faint);font-family:var(--fm);}
+  @media(max-width:560px){.wordmark .tag{display:none;}}
+  .topnav{display:flex;gap:2px;} .navdiv{width:1px;height:22px;background:var(--line);margin:0 6px;}
+  @media(max-width:640px){.topnav{display:none;}.navdiv{display:none;}}
+  .streakbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;}
+  .schip{display:inline-flex;flex-direction:column;background:var(--raised);border:1px solid var(--line);border-radius:11px;padding:11px 15px;box-shadow:0 1px 3px var(--shadow);border:1px solid var(--line);}
+  button.schip{cursor:pointer;} button.schip:hover{border-color:var(--amber-line);}
+  .schip .big{font-family:var(--fd);font-weight:700;font-size:20px;} .schip .lbl{font-family:var(--fm);font-size:10.5px;color:var(--faint);margin-top:2px;}
+  .schip.flame .big{color:var(--amber);} .schip.best .big{color:var(--teal);}
+  .motiv{background:linear-gradient(90deg,var(--amber-soft),transparent);border:1px solid var(--amber-line);border-radius:12px;padding:16px 20px;margin-bottom:26px;font-family:var(--fd);font-weight:600;font-size:16px;color:var(--text);}
+  .hm-wrap{display:flex;gap:10px;align-items:flex-start;}
+  .hm-days{display:flex;flex-direction:column;gap:3px;font-family:var(--fm);font-size:9px;color:var(--faint);margin-top:19px;}
+  .hm-days span{height:13px;line-height:13px;}
+  .hm-main{overflow-x:auto;padding-bottom:6px;}
+  .hm-months{display:flex;gap:3px;margin-bottom:6px;font-family:var(--fm);font-size:10px;color:var(--faint);}
+  .hm-months span{width:13px;min-width:13px;white-space:nowrap;}
+  .hm{display:flex;gap:3px;} .hm-col{display:flex;flex-direction:column;gap:3px;}
+  .hm-cell{width:13px;height:13px;border-radius:3px;}
+  .hm-legend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:12px;font-family:var(--fm);font-size:11px;color:var(--faint);}
+  .hm-legend .sq{width:12px;height:12px;border-radius:3px;}
+  .onb-input{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16px;color:var(--text);font-family:var(--fb);}
+  .onb-input:focus{outline:none;border-color:var(--amber-line);}
+  .about p{color:var(--dim);font-size:13px;line-height:1.6;margin:0 0 8px;}
+  .name-input{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--fb);font-size:14px;margin-bottom:8px;}
+  .name-input:focus{outline:none;border-color:var(--amber-line);}
+  .ltabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:0 0 20px;}
+  .ltab{padding:10px 16px;font-size:14px;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;background:none;} .ltab.active{color:var(--amber);border-bottom-color:var(--amber);font-weight:600;} .ltab .n{font-family:var(--fm);font-size:11px;color:var(--faint);margin-right:6px;}
+  .prose h3{font-size:18px;margin:20px 0 8px;color:var(--text);} .prose h3:first-child{margin-top:0;}
+  .prose p{color:var(--dim);margin:0 0 12px;} .prose ul{margin:0 0 12px;padding-left:20px;} .prose li{color:var(--dim);margin-bottom:5px;}
+  .prose b,.prose strong{color:var(--text);} .prose code{background:var(--sunken);color:var(--amber);padding:1px 6px;border-radius:4px;font-size:13px;font-family:var(--fm);}
+  .prose pre{background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;} .prose pre code{background:none;color:var(--text);padding:0;}
+  .launch{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--amber-ink);font-weight:600;border-radius:8px;padding:11px 18px;font-size:14px;text-decoration:none;margin-top:6px;}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-family:var(--fm);font-size:12px;color:var(--faint);}
+  .qbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px;} .qbar i{display:block;height:100%;background:var(--amber);border-radius:3px;transition:width .3s;}
+  .q{font-family:var(--fd);font-weight:600;font-size:17px;margin-bottom:14px;}
+  .opt{display:block;width:100%;text-align:left;background:var(--sunken);border:1px solid var(--line);border-radius:9px;padding:12px 15px;margin-bottom:9px;color:var(--text);font-size:14.5px;}
+  .opt:hover{border-color:var(--line-strong);} .opt.correct{border-color:var(--teal);background:var(--teal-soft);} .opt.wrong{border-color:var(--red);background:var(--red-soft);} .opt.dim{opacity:.55;}
+  .explain{font-size:13.5px;color:var(--dim);margin-top:10px;padding:12px 14px;background:var(--sunken);border-left:2px solid var(--amber);border-radius:0 6px 6px 0;}
+  .qnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+  .result{text-align:center;padding:10px 0;} .result .score{font-family:var(--fd);font-size:44px;font-weight:700;color:var(--amber);} .result .score .m{font-size:20px;color:var(--faint);}
+  .result .verdict{font-family:var(--fd);font-size:17px;font-weight:600;margin:6px 0;} .result .verdict.pass{color:var(--teal);} .result .verdict.fail{color:var(--red);}
+  .result p{color:var(--dim);max-width:440px;margin:8px auto 16px;}
+  .hide{display:none!important;}
+  footer{margin-top:50px;text-align:center;color:var(--faint);font-family:var(--fm);font-size:12px;}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wm" onclick="goHome()">
+      <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <span class="wordmark"><span class="g">Hirasa</span><span class="tag">the guardian coach</span></span>
+    </div>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <button class="navlink" onclick="go('progress')">Progress</button>
+      <button class="navlink" onclick="go('interview')">Interview prep</button>
+    </nav>
+    <span class="navdiv"></span>
+    <button class="pill" id="modelPill" onclick="go('models')"><span class="dot" id="modelDot"></span><span id="modelName">model</span></button>
+    <button class="iconbtn" id="gear" title="Settings" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </div>
+
+  <div class="wrap" id="app"></div>
+  <footer>Hirasa — learning-path prototype · your side, your specialty, your pace</footer>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="setDrawer" aria-label="Settings">
+    <div class="drawer-hd"><h3>Settings</h3><button class="x" data-close>×</button></div>
+    <div class="drawer-body">
+      <div class="set-group"><div class="lbl">AI MODEL (SENTINEL)</div>
+        <p style="color:var(--dim);font-size:13px;margin:0 0 8px;">Active: <b id="setActiveModel" style="color:var(--text)">—</b></p>
+        <div id="setModelList"></div>
+        <button class="btn ghost" style="width:100%;margin-top:10px;" onclick="closeDrawers();go('models')">Manage / download models</button>
+      </div>
+      <div class="set-group"><div class="lbl">THEME</div><div class="seg" id="segTheme"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">System</button></div></div>
+      <div class="set-group"><div class="lbl">TEXT SIZE</div><div class="seg" id="segSize"><button data-v="base">Normal</button><button data-v="lg">Large</button><button data-v="xl">X-Large</button></div></div>
+      <div class="set-group"><div class="lbl">ACCESSIBILITY</div>
+        <div class="toggle-row"><div><div class="tt">Readable font</div><div class="td">Atkinson Hyperlegible, for low vision &amp; dyslexia</div></div><button class="switch" id="tgFont" role="switch"><i></i></button></div>
+        <div class="toggle-row"><div><div class="tt">High contrast</div><div class="td">Stronger borders and text</div></div><button class="switch" id="tgContrast" role="switch"><i></i></button></div>
+        <div class="toggle-row"><div><div class="tt">Reduce motion</div><div class="td">Turn off animations</div></div><button class="switch" id="tgMotion" role="switch"><i></i></button></div>
+      </div>
+      <div class="set-group about"><div class="lbl">ABOUT HIRASA</div>
+        <p>Hirasa (Arabic: حِراسة — “guardianship”) is a free, local-first way to learn cybersecurity by doing.</p>
+        <p>Your coach, Sentinel, runs entirely on your machine through Ollama — private, offline, no accounts, no cost. Choose any path — red team, blue team, cloud, AI security or GRC — and learn the same way each time: understand it with visuals, practise it live, then prove it on real cases.</p>
+        <p style="color:var(--faint);font-family:var(--fm);font-size:11px;">preview build · everything stays on this device</p>
+      </div>
+      <div class="set-group"><div class="lbl">PROFILE &amp; PROGRESS</div>
+        <input class="name-input" id="nameInput" placeholder="What should we call you?" />
+        <button class="btn ghost" style="width:100%;margin-bottom:12px;" onclick="saveName()">Save name</button>
+        <p style="color:var(--dim);font-size:13px;margin:0 0 6px;">Saved on this device — kept even after you close Hirasa.</p>
+        <button class="btn ghost" style="width:100%;margin-bottom:8px;" onclick="retakeQuiz()">Retake the starter questionnaire</button>
+        <button class="danger" onclick="resetAll()">Reset all progress</button>
+      </div>
+    </div>
+  </aside>
+
+<script src="sentinel.js"></script>
+<script src="lessons.js"></script>
+<script src="lessons-linux.js"></script>
+<script>
+window.HIRASA_CTX = "the Hirasa home (general cybersecurity learning across red team, blue team, cloud, AI security and GRC)";
+
+function icon(name){
+  const c={net:"var(--blue)",linux:"var(--teal)",web:"var(--violet)",red:"var(--red)",blue:"var(--blue)",cloud:"var(--amber)",ai:"var(--violet)",grc:"var(--green)"}[name]||"var(--amber)";
+  const p={
+    net:'<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.4V13M12 13l-6 4M12 13l6 4" stroke-width="1.8"/>',
+    linux:'<rect x="4" y="4" width="16" height="12" rx="2" stroke-width="1.8"/><path d="M8 20h8M12 16v4M7 8l2.5 2.5L7 13" stroke-width="1.8"/>',
+    web:'<circle cx="12" cy="12" r="8" stroke-width="1.8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16" stroke-width="1.5"/>',
+    red:'<path d="M13 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke-width="1.5"/><path d="M6 14l1 2.5L9.5 17 7 18l-1 2.5L5 18l-2.5-1L5 16z" stroke-width="1.4"/>',
+    blue:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" stroke-width="1.8"/><path d="M9 12l2 2 4-4" stroke-width="1.8"/>',
+    cloud:'<path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.3A3.5 3.5 0 1117 18z" stroke-width="1.8"/>',
+    ai:'<rect x="5" y="7" width="14" height="12" rx="2" stroke-width="1.8"/><path d="M9 7V4M15 7V4M9 12h.01M15 12h.01M9 16h6" stroke-width="1.8"/>',
+    grc:'<path d="M12 3l7 2v6c0 4-3 7-7 8-4-1-7-4-7-8V5z" stroke-width="1.6"/><path d="M9 11l2 2 4-4" stroke-width="1.8"/>'
+  };
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}">${p[name]||p.net}</svg>`;
+}
+function iconBg(n){return {net:"var(--blue-soft)",linux:"var(--teal-soft)",web:"var(--violet-soft)",red:"var(--red-soft)",blue:"var(--blue-soft)",cloud:"var(--amber-soft)",ai:"var(--violet-soft)",grc:"rgba(123,200,108,.12)"}[n]||"var(--amber-soft)";}
+
+const CAREERS={
+  net:{roles:["Network Engineer","base for every role"],intro:"Networking isn't a standalone job here — it's the bedrock. Every path below assumes you can read a network."},
+  red:{roles:["Penetration Tester","Red Team Operator","Bug Bounty Hunter","Exploit Developer"],intro:"Offensive security: think like an attacker, find the holes before the bad guys do, and prove impact — ethically."},
+  blue:{roles:["SOC Analyst","Incident Responder","Threat Hunter","Forensics Analyst"],intro:"Defensive security: detect intrusions, investigate what happened, and shut attacks down. The largest hiring area in cyber."},
+  cloud:{roles:["Cloud Security Engineer","Cloud Security Architect","DevSecOps Engineer"],intro:"Secure AWS, Azure and GCP — identity, storage, and the misconfigurations that leak data at scale."},
+  ai:{roles:["AI Security Engineer","ML Security Researcher","AI Red Teamer"],intro:"The newest frontier: attack and defend AI systems — prompt injection, model theft, data poisoning, securing LLM apps."},
+  grc:{roles:["GRC Analyst","Risk Analyst","Compliance Manager","Security Auditor"],intro:"Governance, Risk & Compliance: make security measurable and provable with frameworks, audits and risk assessments. Strong demand, lighter on code."},
+  linux:{roles:["foundational for all roles"],intro:"The command line is where investigations and attacks both happen. A core skill, not a job title."},
+  web:{roles:["foundational · leads to AppSec"],intro:"Understanding how the web works underpins web-app pentesting and secure development."},
+};
+const TY={theory:"📘",sim:"🧪",capture:"🔎",case:"🗂️",terminal:"⌨️",lab:"🧰"};
+
+const TRACKS=[
+  {id:"net",group:"Start here · Foundations",name:"Networking",ready:true,
+   blurb:"See a network clearly — the boxes, the addresses, and the path a packet takes.",
+   levels:{Foundations:[
+     {id:"net-1",type:"theory",title:"What is a network?",meta:"6 min · theory"},
+     {id:"net-2",type:"theory",title:"The three boxes: switch, router, subnet",meta:"8 min · theory + diagrams"},
+     {id:"net-3",type:"sim",title:"Build & ping: drive a live network",meta:"12 min · simulator"},
+     {id:"net-4",type:"theory",title:"IP addresses & subnets, for real",meta:"10 min · theory + sim"},
+     {id:"net-4b",type:"theory",title:"Ports, protocols & the OSI model",meta:"9 min"},
+   ],Core:[
+     {id:"net-5",type:"theory",title:"VLANs & network segmentation",meta:"10 min"},
+     {id:"net-6",type:"theory",title:"NAT, firewalls & the network edge",meta:"10 min"},
+     {id:"net-7",type:"capture",title:"Reading packets: our Wireshark-lite",meta:"15 min · capture lab"},
+     {id:"net-8",type:"theory",title:"DNS, DHCP & ARP — the glue",meta:"12 min"},
+   ],Applied:[
+     {id:"net-9",type:"case",title:"Trace an intrusion across subnets",meta:"30 min · case"},
+   ]}},
+  {id:"linux",group:"Start here · Foundations",name:"Linux & the shell",ready:true,
+   blurb:"Live on the command line — the ground every investigation and attack stands on.",
+   levels:{Foundations:[
+     {id:"lx-1",type:"theory",title:"The Linux filesystem (FHS)",meta:"15 min · theory + lab"},
+     {id:"lx-2",type:"terminal",title:"The shell & your first commands",meta:"18 min · commands + lab"},
+   ],Core:[
+     {id:"lx-3",type:"terminal",title:"Finding things: grep, find & pipes",meta:"20 min · commands + lab"},
+     {id:"lx-4",type:"terminal",title:"Users, permissions & sudo",meta:"22 min · commands + lab"},
+     {id:"lx-5",type:"terminal",title:"Processes, services & systemd",meta:"20 min · commands + lab"},
+   ],Applied:[
+     {id:"lx-6",type:"theory",title:"Logs & anti-forensics",meta:"20 min · DFIR + lab"},
+     {id:"lx-7",type:"lab",title:"Capstone: investigate a suspicious box",meta:"coming soon"},
+   ]}},
+  {id:"web",group:"Start here · Foundations",name:"Web & the internet",ready:false,
+   blurb:"How the web really works — requests, responses, sessions, and where trust breaks.",
+   levels:{Foundations:[
+     {id:"web-1",type:"theory",title:"Request, response, and trust"},
+     {id:"web-2",type:"sim",title:"Inspect a real request/response"},
+     {id:"web-3",type:"theory",title:"Cookies, sessions & tokens"},
+   ],Core:[
+     {id:"web-4",type:"theory",title:"HTTPS & TLS, without the mystery"},
+     {id:"web-5",type:"theory",title:"The OWASP Top 10, explained"},
+     {id:"web-6",type:"sim",title:"Spot the vulnerability (hands-on)"},
+   ],Applied:[
+     {id:"web-7",type:"case",title:"Analyse a web attack from the logs"},
+   ]}},
+
+  {id:"red",group:"Choose your side",name:"Red Team — offensive",ready:false,
+   blurb:"Think like an attacker. Recon, find the weakness, exploit it, prove impact — ethically.",
+   levels:{Foundations:[
+     {id:"red-1",type:"theory",title:"The attacker mindset & the cyber kill chain"},
+     {id:"red-2",type:"theory",title:"MITRE ATT&CK, explained"},
+     {id:"red-3",type:"theory",title:"Recon & enumeration"},
+   ],Core:[
+     {id:"red-4",type:"sim",title:"Scanning & service discovery (hands-on)"},
+     {id:"red-5",type:"sim",title:"Finding web vulnerabilities"},
+     {id:"red-6",type:"lab",title:"Exploitation basics"},
+     {id:"red-7",type:"theory",title:"Privilege escalation (Linux & Windows)"},
+     {id:"red-8",type:"theory",title:"Post-exploitation & pivoting"},
+   ],Applied:[
+     {id:"red-9",type:"case",title:"Capstone: break into a target network"},
+     {id:"red-10",type:"theory",title:"Writing the pentest report"},
+   ]}},
+  {id:"blue",group:"Choose your side",name:"Blue Team — defensive & DFIR",ready:true,
+   blurb:"Detect, investigate and shut down attacks. This is where your DFIR cases live.",
+   levels:{Foundations:[
+     {id:"lesson-reading-logs",type:"theory",title:"Reading your first log",meta:"15 min · theory + practice"},
+     {id:"blue-2",type:"theory",title:"How attacks look in telemetry"},
+     {id:"blue-3",type:"theory",title:"The incident-response lifecycle"},
+   ],Core:[
+     {id:"case-ssh-bruteforce",type:"case",title:"Case: The 3 A.M. Login",meta:"30 min"},
+     {id:"case-web-recon",type:"case",title:"Case: Scanning the Perimeter",meta:"25 min"},
+     {id:"blue-6",type:"theory",title:"Log analysis & SIEM basics"},
+     {id:"blue-7",type:"theory",title:"Threat hunting fundamentals"},
+   ],Applied:[
+     {id:"case-privilege-escalation",type:"case",title:"Case: From deploy to root",meta:"40 min"},
+     {id:"case-persistence-cron",type:"case",title:"Case: It Keeps Coming Back",meta:"35 min"},
+     {id:"case-phish-macro",type:"case",title:"Case: The Invoice That Wasn't",meta:"45 min"},
+     {id:"case-lateral-movement",type:"case",title:"Case: Hopping the Network",meta:"50 min"},
+     {id:"case-dns-exfil",type:"case",title:"Case: Chatty DNS",meta:"35 min"},
+   ]}},
+
+  {id:"cloud",group:"Specialize",name:"Cloud Security",ready:false,
+   blurb:"Secure AWS, Azure & GCP — identity, storage, and the misconfigs that leak data.",
+   levels:{Foundations:[
+     {id:"cl-1",type:"theory",title:"The shared-responsibility model"},
+     {id:"cl-2",type:"theory",title:"IAM: identity is the new perimeter"},
+     {id:"cl-3",type:"theory",title:"Cloud networking & VPCs"},
+   ],Core:[
+     {id:"cl-4",type:"theory",title:"Misconfigurations that leak data"},
+     {id:"cl-5",type:"theory",title:"Secrets, keys & encryption in the cloud"},
+     {id:"cl-6",type:"theory",title:"Logging & detection (CloudTrail et al.)"},
+     {id:"cl-7",type:"theory",title:"Container & Kubernetes basics"},
+   ],Applied:[
+     {id:"case-s3-exposure",type:"case",title:"Case: The Open Bucket",meta:"35 min"},
+     {id:"cl-9",type:"case",title:"Case: IAM privilege-escalation path"},
+   ]}},
+  {id:"ai",group:"Specialize",name:"AI & ML Security",ready:false,
+   blurb:"Attack and defend AI systems — prompt injection, model theft, poisoning, LLM app security.",
+   levels:{Foundations:[
+     {id:"ai-1",type:"theory",title:"How ML models actually work (for security people)"},
+     {id:"ai-2",type:"theory",title:"The AI attack surface"},
+     {id:"ai-3",type:"theory",title:"The OWASP Top 10 for LLMs"},
+   ],Core:[
+     {id:"ai-4",type:"sim",title:"Prompt injection & jailbreaks (hands-on)"},
+     {id:"ai-5",type:"theory",title:"Data poisoning & model theft"},
+     {id:"ai-6",type:"theory",title:"Securing RAG & LLM applications"},
+     {id:"ai-7",type:"theory",title:"Using AI to defend (and its risks)"},
+   ],Applied:[
+     {id:"ai-8",type:"case",title:"Capstone: red-team an LLM chatbot"},
+     {id:"ai-9",type:"case",title:"Case: a prompt-injection data leak"},
+   ]}},
+  {id:"grc",group:"Specialize",name:"GRC — governance, risk & compliance",ready:false,
+   blurb:"Make security measurable: frameworks, audits and risk. High demand, light on code.",
+   levels:{Foundations:[
+     {id:"grc-1",type:"theory",title:"What GRC is — and why it pays"},
+     {id:"grc-2",type:"theory",title:"Risk, in plain language"},
+     {id:"grc-3",type:"theory",title:"Policies, standards & procedures"},
+   ],Core:[
+     {id:"grc-4",type:"theory",title:"Frameworks: NIST CSF, ISO 27001, SOC 2"},
+     {id:"grc-5",type:"theory",title:"Writing a risk assessment"},
+     {id:"grc-6",type:"theory",title:"Controls, evidence & audits"},
+     {id:"grc-7",type:"theory",title:"Privacy & regulations (GDPR et al.)"},
+   ],Applied:[
+     {id:"grc-8",type:"case",title:"Capstone: run a mini audit"},
+   ]}},
+];
+const GROUPS=["Start here · Foundations","Choose your side","Specialize"];
+const LEVEL_PLAIN={Foundations:"Zero",Core:"Hero",Applied:"Advanced"};
+const LEVEL_DESC={Foundations:"the mental model and first hands-on wins.",Core:"go deeper and practise the real skills.",Applied:"put it to work on real cases."};
+
+// ---------- interview bank ----------
+const INTERVIEW=[
+  {id:"gen",icon:"💬",cat:"General & behavioural",qs:[
+    {q:"Why do you want to work in cybersecurity?",a:"They're checking motivation and self-awareness. Give a specific, honest reason (a project, an incident that fascinated you) and tie it to the role. Avoid generic 'I like hacking'."},
+    {q:"How do you keep your skills current?",a:"Name concrete sources: a few blogs/newsletters, labs (TryHackMe/HTB), CVEs you've read, a community you follow. Show a habit, not a one-off."},
+    {q:"Walk me through a security concept to a non-technical person.",a:"They're testing communication. Pick something (phishing, MFA) and use an everyday analogy. Clarity beats jargon — a huge part of real security work is explaining risk to non-experts."},
+    {q:"Describe a time you made a mistake. What happened?",a:"Show ownership and learning. Structure it: situation, what went wrong, what you did, what you changed. Honesty and growth matter more than a flawless story."},
+    {q:"The CIA triad — what is it?",a:"Confidentiality, Integrity, Availability. Define each in a sentence and give an example of a control for one (e.g. encryption → confidentiality). It's the mental model for reasoning about any security decision."},
+  ]},
+  {id:"blue",icon:"🛡️",cat:"Blue team / SOC analyst",qs:[
+    {q:"A user reports a phishing email. Walk me through your response.",a:"Contain (don't click, preserve it), analyse headers/links/attachments in a safe way, check who else received it, search for clicks/credential entry, block the sender/domain/IOCs, and notify affected users. Mention documentation."},
+    {q:"What's the difference between IDS and IPS?",a:"An IDS detects and alerts on suspicious traffic; an IPS sits inline and can block it. IDS = passive/visibility, IPS = active/prevention. Trade-off: IPS can break legitimate traffic if tuned badly."},
+    {q:"How would you tell a false positive from a real alert?",a:"Correlate with context: is the source/user/host expected to do this? Check baselines, other telemetry, and timing. Explain you'd investigate rather than blindly close — and tune the rule afterward."},
+    {q:"What is the MITRE ATT&CK framework and how do you use it?",a:"A knowledge base of real attacker tactics and techniques (TTPs). Defenders use it to map detections, find coverage gaps, and describe incidents in a shared language."},
+    {q:"Explain the incident-response lifecycle.",a:"Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned (PICERL). Give a one-line purpose for each; stress that lessons-learned closes the loop."},
+  ]},
+  {id:"red",icon:"⚔️",cat:"Red team / pentest",qs:[
+    {q:"Walk me through the phases of a penetration test.",a:"Scoping/rules of engagement, reconnaissance, scanning/enumeration, exploitation, post-exploitation/privilege escalation, and reporting. Emphasise scope and authorisation — that's what makes it legal."},
+    {q:"What's the difference between a vulnerability scan and a penetration test?",a:"A scan is automated and finds known issues; a pentest is human-driven, chains issues together, and proves real impact. Scans find the door; pentesters walk through it."},
+    {q:"You found an SQL injection. What now?",a:"Confirm it safely, assess impact (data access, auth bypass), document the exact request, avoid damaging the data, and report with reproduction steps and remediation (parameterised queries). Stay within scope."},
+    {q:"How does privilege escalation work, broadly?",a:"Abuse a misconfiguration or vulnerability to gain higher rights — e.g. weak file permissions, SUID binaries, a kernel/service exploit, or stolen credentials. Give one concrete Linux and one Windows example."},
+    {q:"What is pivoting / lateral movement?",a:"Using a compromised host as a foothold to reach other systems you couldn't touch directly — via stolen creds, tunnels, or remote services. Defenders counter it with segmentation and least privilege."},
+  ]},
+  {id:"net",icon:"🌐",cat:"Networking",qs:[
+    {q:"What happens when you type a URL and press enter?",a:"DNS resolves the name to an IP, a TCP (and TLS) connection is set up, an HTTP request is sent, the server responds, the browser renders it. They want to see breadth and depth — go as deep as you can."},
+    {q:"TCP vs UDP — when would you use each?",a:"TCP is connection-oriented and reliable (web, email); UDP is connectionless and fast with no guarantees (DNS, video, VoIP). Trade reliability for speed."},
+    {q:"What's a subnet mask / CIDR for?",a:"It splits an IP into network and host portions, defining which addresses are 'local'. /24 means the first 24 bits are the network. It decides whether traffic goes direct or via the gateway."},
+    {q:"Explain the three-way handshake.",a:"SYN → SYN-ACK → ACK establishes a TCP connection and initial sequence numbers before data flows. Mentioning SYN floods (a DoS abusing this) scores bonus points."},
+  ]},
+  {id:"cloud",icon:"☁️",cat:"Cloud security",qs:[
+    {q:"Explain the shared-responsibility model.",a:"The provider secures the cloud (hardware, infra); the customer secures what's in the cloud (data, IAM, configs, OS depending on service). Most breaches are the customer's side — misconfigs."},
+    {q:"A storage bucket is public. How do you respond?",a:"Determine if data was actually accessed (not just exposed) from access logs, lock it down (block public access), rotate any exposed secrets, assess breach-notification duties, and add guardrails to prevent recurrence."},
+    {q:"Why is IAM called 'the new perimeter'?",a:"In the cloud there's no network edge to hide behind — identity and permissions decide access. Over-permissive roles and leaked keys are the main attack path, so least privilege is everything."},
+  ]},
+  {id:"grc",icon:"📋",cat:"GRC / compliance",qs:[
+    {q:"What's the difference between a risk, a threat and a vulnerability?",a:"A vulnerability is a weakness; a threat is something that could exploit it; risk is the likelihood × impact of that happening. Risk = threat acting on a vulnerability, weighed by consequence."},
+    {q:"Compare ISO 27001 and SOC 2.",a:"ISO 27001 is an international standard for an information-security management system (certifiable); SOC 2 is a US attestation report on controls against Trust Services Criteria. Both prove security maturity to customers, differently."},
+    {q:"What goes into a risk assessment?",a:"Identify assets, threats and vulnerabilities; assess likelihood and impact; score the risk; decide treatment (accept, mitigate, transfer, avoid); and document it. It turns vague worry into prioritised action."},
+  ]},
+];
+
+// ---------- persistence ----------
+function lsGet(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let DONE=new Set(lsGet("hirasa_done",[]));
+let PROFILE=lsGet("hirasa_profile",null);
+function saveDone(){lsSet("hirasa_done",[...DONE]);}
+// ----- activity, streaks, motivation -----
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayKey(){return dateKey(new Date());}
+let ACT=lsGet("hirasa_activity",{});
+function recordActivity(){const k=todayKey();ACT[k]=(ACT[k]||0)+1;lsSet("hirasa_activity",ACT);}
+function computeStreak(){
+  const active=new Set(Object.keys(ACT).filter(k=>ACT[k]>0));
+  let cur=0,d=new Date();d.setHours(0,0,0,0);
+  if(!active.has(dateKey(d)))d.setDate(d.getDate()-1);
+  while(active.has(dateKey(d))){cur++;d.setDate(d.getDate()-1);}
+  const sorted=[...active].sort();let longest=0,run=0,prev=null;
+  for(const k of sorted){const cd=new Date(k+"T00:00:00");if(prev&&Math.round((cd-prev)/86400000)===1)run++;else run=1;longest=Math.max(longest,run);prev=cd;}
+  return {current:cur,longest,activeDays:active.size};
+}
+function cellColor(c){if(c<=0)return "var(--line)";if(c===1)return "rgba(232,163,61,.35)";if(c===2)return "rgba(232,163,61,.6)";if(c===3)return "rgba(232,163,61,.82)";return "var(--amber)";}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MOTIVATION=[
+  "The expert was once a beginner who refused to quit.",
+  "Every log you read makes the next one faster.",
+  "You don't have to be great to start — but you have to start.",
+  "Small steps, every day, become unstoppable momentum.",
+  "The attacker only needs to be right once. You're learning to be right every time.",
+  "Curiosity is the whole job. Keep pulling the thread.",
+  "Understanding beats memorising — you're doing the hard, right thing.",
+];
+function motivationLine(streak){
+  if(streak>=30)return "30-day streak — you're not dabbling anymore, you're training.";
+  if(streak>=14)return "Two weeks straight. This is how careers get built.";
+  if(streak>=7)return "A full week. Consistency beats intensity, every time.";
+  if(streak>=3)return "Three days in a row — the habit is forming.";
+  return MOTIVATION[(new Date().getDate())%MOTIVATION.length];
+}
+function renderHeatmap(){
+  const weeks=22,today=new Date();today.setHours(0,0,0,0);
+  const start=new Date(today);start.setDate(start.getDate()-(weeks*7-1));start.setDate(start.getDate()-start.getDay());
+  const cols=[];const monthRow=[];let d=new Date(start);let lastMonth=-1;
+  while(d<=today){
+    const col=[];const first=new Date(d);
+    for(let i=0;i<7;i++){
+      if(d>today)col.push({empty:true});
+      else{const k=dateKey(d);col.push({k,count:ACT[k]||0});}
+      d=new Date(d);d.setDate(d.getDate()+1);
+    }
+    const m=first.getMonth();
+    if(m!==lastMonth){monthRow.push(MONTHS[m]);lastMonth=m;}else monthRow.push("");
+    cols.push(col);
+  }
+  const months=monthRow.map(x=>`<span>${x}</span>`).join("");
+  const grid=cols.map(col=>`<div class="hm-col">`+col.map(c=>c.empty?'<div class="hm-cell" style="background:transparent"></div>':`<div class="hm-cell" title="${c.k} — ${c.count} activity" style="background:${cellColor(c.count)}"></div>`).join("")+`</div>`).join("");
+  return `<div class="hm-wrap"><div class="hm-days"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div><div class="hm-main"><div class="hm-months">${months}</div><div class="hm">${grid}</div></div></div>`;
+}
+function findTrack(id){return TRACKS.find(t=>t.id===id);}
+function flat(t){return [...(t.levels.Foundations||[]),...(t.levels.Core||[]),...(t.levels.Applied||[])];}
+function findLesson(id){for(const t of TRACKS){const l=flat(t).find(x=>x.id===id);if(l)return{track:t,lesson:l};}return null;}
+function levelProg(t,lv){const ls=t.levels[lv]||[];if(!ls.length)return 0;return ls.filter(l=>DONE.has(l.id)).length/ls.length;}
+function stats(t){const ls=flat(t);return{total:ls.length,done:ls.filter(l=>DONE.has(l.id)).length};}
+function firstRec(t){const f=flat(t).find(l=>!DONE.has(l.id));return f?f.id:null;}
+
+// ---------- settings ----------
+const root=document.documentElement;
+const DEF={theme:"dark",size:"base",font:"off",contrast:"off",motion:"off"};
+let SET={...DEF,...lsGet("hirasa_set",{})};
+function applyTheme(){let t=SET.theme;if(t==="system")t=matchMedia("(prefers-color-scheme:light)").matches?"light":"dark";root.setAttribute("data-theme",t);}
+function applySet(){applyTheme();root.setAttribute("data-size",SET.size);
+  SET.font==="on"?root.setAttribute("data-font","readable"):root.removeAttribute("data-font");
+  SET.contrast==="on"?root.setAttribute("data-contrast","high"):root.removeAttribute("data-contrast");
+  SET.motion==="on"?root.setAttribute("data-motion","off"):root.removeAttribute("data-motion");
+  document.querySelectorAll("#segTheme button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.theme));
+  document.querySelectorAll("#segSize button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.size));
+  document.getElementById("tgFont").classList.toggle("on",SET.font==="on");
+  document.getElementById("tgContrast").classList.toggle("on",SET.contrast==="on");
+  document.getElementById("tgMotion").classList.toggle("on",SET.motion==="on");}
+document.querySelectorAll("#segTheme button").forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;lsSet("hirasa_set",SET);applySet();});
+document.querySelectorAll("#segSize button").forEach(b=>b.onclick=()=>{SET.size=b.dataset.v;lsSet("hirasa_set",SET);applySet();});
+document.getElementById("tgFont").onclick=()=>{SET.font=SET.font==="on"?"off":"on";lsSet("hirasa_set",SET);applySet();};
+document.getElementById("tgContrast").onclick=()=>{SET.contrast=SET.contrast==="on"?"off":"on";lsSet("hirasa_set",SET);applySet();};
+document.getElementById("tgMotion").onclick=()=>{SET.motion=SET.motion==="on"?"off":"on";lsSet("hirasa_set",SET);applySet();};
+matchMedia("(prefers-color-scheme:light)").addEventListener("change",()=>{if(SET.theme==="system")applyTheme();});
+
+const bd=document.getElementById("backdrop");
+async function openDrawer(){document.getElementById("setDrawer").classList.add("show");bd.classList.add("show");const ni=document.getElementById("nameInput");if(ni)ni.value=(PROFILE&&PROFILE.name)||"";await fillSettingsModels();}
+function closeDrawers(){document.getElementById("setDrawer").classList.remove("show");bd.classList.remove("show");}
+document.getElementById("gear").onclick=openDrawer; bd.onclick=closeDrawers;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeDrawers);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawers();});
+function resetAll(){if(confirm("Reset all progress and your questionnaire answers?")){DONE=new Set();PROFILE=null;localStorage.removeItem("hirasa_done");localStorage.removeItem("hirasa_profile");closeDrawers();ONB={step:0,ans:{}};STATE={view:"onboard"};renderOnb();}}
+function saveName(){const v=document.getElementById("nameInput").value.trim();if(!PROFILE)PROFILE={rec:null};PROFILE.name=v;lsSet("hirasa_profile",PROFILE);if(STATE.view==="home")render();}
+function retakeQuiz(){closeDrawers();ONB={step:0,ans:{}};STATE={view:"onboard"};renderOnb();}
+
+async function fillSettingsModels(){
+  document.getElementById("setActiveModel").textContent=Sentinel.getModel();
+  const box=document.getElementById("setModelList");box.innerHTML='<div style="color:var(--faint);font-size:12px;font-family:var(--fm)">checking…</div>';
+  const inst=await Sentinel.listModels();
+  if(inst===null){box.innerHTML='<div style="color:var(--faint);font-size:12px;font-family:var(--fm)">Can\'t reach Ollama.</div>';return;}
+  if(!inst.length){box.innerHTML='<div style="color:var(--faint);font-size:12px;font-family:var(--fm)">No models installed yet.</div>';return;}
+  box.innerHTML=inst.map(m=>{const active=m===Sentinel.getModel();
+    return `<div class="mini-model"><span>${m}</span><button class="use ${active?"active":""}" onclick="pickModel('${m}')">${active?"active":"use"}</button></div>`;}).join("");
+}
+function pickModel(m){Sentinel.setModel(m);refreshPill();fillSettingsModels();}
+
+// ---------- model pill / health ----------
+function refreshPill(){document.getElementById("modelName").textContent=Sentinel.getModel();}
+async function healthPing(){
+  refreshPill();
+  const dot=document.getElementById("modelDot");
+  const inst=await Sentinel.listModels();
+  dot.className="dot "+(inst===null?"off":"ok");
+}
+
+// ---------- onboarding ----------
+const ONB_Q=[
+  {k:"name",q:"First — what should I call you?",s:"A first name or handle is perfect. You can skip it.",type:"text",ph:"Your name"},
+  {k:"level",q:"How would you describe your experience?",s:"Be honest — it just sets your starting point.",multi:false,
+   o:[["new","Complete beginner — new to all of this"],["basics","I know some basics"],["inter","Intermediate — I work near this already"],["adv","Advanced — I just want the specialised tracks"]]},
+  {k:"funda",q:"Do you already know the fundamentals?",s:"Networking, Linux, how attacks work.",multi:false,
+   o:[["no","No — start me from zero"],["some","Somewhat"],["yes","Yes — let me skip ahead"]]},
+  {k:"goal",q:"What brings you here?",s:"",multi:false,
+   o:[["career","Break into a cybersecurity career"],["upskill","Level up in my current role"],["student","I'm a student"],["curious","Curious / hobbyist"]]},
+  {k:"side",q:"Which side pulls you more?",s:"You can explore both — this just tailors suggestions.",multi:false,
+   o:[["red","Red — breaking in (offensive)"],["blue","Blue — defending (defensive)"],["both","Both / not sure yet"],["grc","Neither — the governance & risk side"]]},
+  {k:"interests",q:"Which areas interest you most?",s:"Pick any that apply.",multi:true,
+   o:[["net","Networking"],["red","Offensive / pentesting"],["blue","Defense / DFIR"],["cloud","Cloud security"],["ai","AI & ML security"],["grc","GRC / compliance"]]},
+  {k:"time",q:"How much time can you give it weekly?",s:"",multi:false,
+   o:[["low","A couple of hours"],["mid","3–5 hours"],["high","5–10 hours"],["max","10+ hours"]]},
+];
+let ONB={step:0,ans:{}};
+function recommend(){
+  const a=ONB.ans;
+  if(a.level==="new"||a.funda==="no")return {trackId:"net",why:"Start with the fundamentals — Networking is the best first step."};
+  const byInterest=(a.interests||[])[0];
+  const pick=byInterest||(a.side==="red"?"red":a.side==="blue"?"blue":a.side==="grc"?"grc":"blue");
+  const t=findTrack(pick)||findTrack("blue");
+  return {trackId:t.id,why:`Based on your answers, jump straight into ${t.name}.`};
+}
+function renderOnb(){
+  const a=document.getElementById("app");closeDrawers();
+  const Q=ONB_Q[ONB.step];const sel=ONB.ans[Q.k];
+  const dots=ONB_Q.map((_,i)=>`<i class="${i<ONB.step?"done":i===ONB.step?"on":""}"></i>`).join("");
+  const last=ONB.step===ONB_Q.length-1;
+  let body,canNext;
+  if(Q.type==="text"){
+    body=`<input id="onbName" class="onb-input" value="${(sel||'').replace(/"/g,'&quot;')}" placeholder="${Q.ph}" />`;
+    canNext=true; // optional
+  } else {
+    body=`<div class="onb-opts">`+Q.o.map(([v,label])=>{
+      const on=Q.multi?((sel||[]).includes(v)):(sel===v);
+      return `<button class="onb-opt ${on?"sel":""}" data-v="${v}"><span class="chk">${on?"✓":""}</span>${label}</button>`;
+    }).join("")+`</div>`;
+    canNext=Q.multi?((sel||[]).length>0):!!sel;
+  }
+  a.innerHTML=`<div class="onb">
+    <div class="brand"><div class="g"><span class="mk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span> Hirasa</div><p>Let's find where you should start — ${ONB_Q.length} quick questions.</p></div>
+    <div class="onb-card">
+      <div class="onb-dots">${dots}</div>
+      <div class="onb-q">${Q.q}</div>${Q.s?`<div class="onb-sub">${Q.s}</div>`:'<div style="height:6px"></div>'}
+      ${body}
+      <div class="onb-nav">
+        <button class="btn ghost" ${ONB.step===0?'style="visibility:hidden"':""} onclick="onbBack()">← Back</button>
+        <button class="btn" id="onbNext" ${canNext?"":"disabled"} onclick="onbNext()">${last?"Next: pick your AI →":"Next →"}</button>
+      </div>
+    </div>
+    <div class="onb-hint">Your answers stay on this device. Retake anytime in Settings.</div>
+  </div>`;
+  if(Q.type==="text"){
+    const inp=document.getElementById("onbName");
+    inp.oninput=()=>{ONB.ans[Q.k]=inp.value;};
+    inp.onkeydown=(e)=>{if(e.key==="Enter")onbNext();};
+    inp.focus();
+  } else {
+    a.querySelectorAll(".onb-opt").forEach(b=>b.onclick=()=>{
+      const v=b.dataset.v;
+      if(Q.multi){const cur=new Set(ONB.ans[Q.k]||[]);cur.has(v)?cur.delete(v):cur.add(v);ONB.ans[Q.k]=[...cur];}
+      else ONB.ans[Q.k]=v;
+      renderOnb();
+    });
+  }
+}
+function onbBack(){if(ONB.step>0){ONB.step--;renderOnb();}}
+function onbNext(){
+  if(ONB.step<ONB_Q.length-1){ONB.step++;renderOnb();}
+  else{PROFILE={...ONB.ans,rec:recommend(),ts:Date.now()};lsSet("hirasa_profile",PROFILE);STATE={view:"models",setup:true};renderModels();}
+}
+
+// ---------- model setup ----------
+let MDL={ram:(PROFILE&&PROFILE.ram)||"unsure"};
+function ramLabel(b){return {le8:"8 GB or less",["8-16"]:"8–16 GB","16-32":"16–32 GB",ge32:"32 GB+",unsure:"Not sure"}[b];}
+async function renderModels(){
+  const setup=STATE.setup;const a=document.getElementById("app");
+  const rec=Sentinel.recommendFor(MDL.ram);
+  const recM=Sentinel.CATALOG.find(m=>m.name===rec)||Sentinel.CATALOG[0];
+  const ramOpts=["le8","8-16","16-32","ge32","unsure"].map(b=>`<button data-v="${b}" class="${MDL.ram===b?"on":""}">${ramLabel(b)}</button>`).join("");
+  const catalog=Sentinel.CATALOG.map(m=>`
+    <div class="mdl-row" data-name="${m.name}">
+      <div class="l"><div class="n">${m.label} <span style="color:var(--faint);font-weight:400">· ${m.name}</span></div>
+        <div class="s">${m.size} · needs ~${m.minGB} GB RAM · ${m.note}</div></div>
+      <div class="r" id="row-${m.name.replace(/[:.]/g,'_')}"><button class="mdl-btn" onclick="dl('${m.name}')">Download</button></div>
+    </div>`).join("");
+  a.innerHTML=`
+    ${setup?`<div class="onb"><div class="brand"><div class="g"><span class="mk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span> Hirasa</div><p>Last step — choose the AI brain that fits your machine.</p></div>`:'<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><span>AI models</span></div>'}
+    <div class="${setup?"onb-card":"panel"}">
+      <h3 style="margin-bottom:6px;">Pick your local brain</h3>
+      <p style="color:var(--dim);font-size:14px;margin:0 0 16px;">Hirasa's coach runs entirely on your machine through Ollama — private and free. Bigger models are smarter but need more memory.</p>
+      <div class="set-group"><div class="lbl" style="margin-bottom:8px;">HOW MUCH RAM DOES YOUR MACHINE HAVE?</div>
+        <div class="seg" id="ramSeg">${ramOpts}</div></div>
+      <div class="mdl-rec">
+        <div class="k">RECOMMENDED FOR ${ramLabel(MDL.ram).toUpperCase()}</div>
+        <div class="nm">${recM.label}</div>
+        <div class="meta">${recM.name} · ${recM.size} · ${recM.note}</div>
+        <div id="rec-action"><button class="mdl-btn use" onclick="dl('${recM.name}',true)">⬇ Download &amp; use this model</button></div>
+        <div class="prog" id="recprog"><i></i></div><div class="prog-txt" id="recprogtxt"></div>
+      </div>
+      <div id="reachBanner"></div>
+      <div class="set-group"><div class="lbl">ALL MODELS</div>${catalog}</div>
+      <div class="set-group"><div class="lbl">INSTALLED ON YOUR MACHINE</div><div id="installedList"><div style="color:var(--faint);font-size:12px;font-family:var(--fm)">checking…</div></div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+        <button class="btn" onclick="${setup?"finishSetup()":"goHome()"}">${setup?"Finish — take me in →":"Done"}</button>
+      </div>
+    </div>`;
+  document.querySelectorAll("#ramSeg button").forEach(b=>b.onclick=()=>{MDL.ram=b.dataset.v;if(PROFILE){PROFILE.ram=MDL.ram;lsSet("hirasa_profile",PROFILE);}renderModels();});
+  refreshInstalled();
+}
+async function refreshInstalled(){
+  const inst=await Sentinel.listModels();
+  const box=document.getElementById("installedList");const banner=document.getElementById("reachBanner");if(!box)return;
+  if(inst===null){box.innerHTML='<div style="color:var(--faint);font-size:12px;font-family:var(--fm)">Can\'t reach Ollama.</div>';
+    if(banner)banner.innerHTML='<div class="banner">Can\'t reach Ollama. Make sure it\'s running. If the browser is blocking it, see the README (OLLAMA_ORIGINS). You can still continue.</div>';return;}
+  if(banner)banner.innerHTML="";
+  box.innerHTML=inst.length?inst.map(m=>{const active=m===Sentinel.getModel();
+    return `<div class="mdl-row"><div class="l"><div class="n">${m}</div></div><div class="r"><button class="mdl-btn ${active?"active":"use"}" onclick="pickModel('${m}');refreshInstalled();">${active?"✓ active":"use"}</button></div></div>`;}).join("")
+    :'<div style="color:var(--faint);font-size:12px;font-family:var(--fm)">None yet — download one above.</div>';
+  // mark catalog rows that are installed
+  inst.forEach(m=>{const el=document.getElementById("row-"+m.replace(/[:.]/g,'_'));if(el){const active=m===Sentinel.getModel();el.innerHTML=`<button class="mdl-btn ${active?"active":"use"}" onclick="pickModel('${m}');refreshInstalled();">${active?"✓ active":"use"}</button>`;}});
+}
+async function dl(name,isRec){
+  const prog=document.getElementById(isRec?"recprog":null);
+  let bar,txt;
+  if(isRec){bar=document.getElementById("recprog");txt=document.getElementById("recprogtxt");bar.style.display="block";txt.style.display="block";}
+  const rowId="row-"+name.replace(/[:.]/g,'_');const row=document.getElementById(rowId);
+  if(row)row.innerHTML='<span style="font-family:var(--fm);font-size:11px;color:var(--amber)">downloading…</span>';
+  if(isRec)document.getElementById("rec-action").innerHTML='<span style="font-family:var(--fm);font-size:12px;color:var(--amber)">downloading…</span>';
+  try{
+    await Sentinel.pull(name,({status,percent})=>{
+      if(isRec&&bar){if(percent!=null)bar.querySelector("i").style.width=percent+"%";txt.textContent=(status||"")+(percent!=null?" · "+percent+"%":"");}
+      if(row&&percent!=null)row.innerHTML=`<span style="font-family:var(--fm);font-size:11px;color:var(--amber)">${percent}%</span>`;
+    });
+    Sentinel.setModel(name);refreshPill();
+    if(isRec){txt.textContent="done ✓";document.getElementById("rec-action").innerHTML='<span style="font-family:var(--fm);font-size:12px;color:var(--teal)">✓ installed &amp; active</span>';}
+    refreshInstalled();healthPing();
+  }catch(e){
+    if(isRec&&txt)txt.textContent="download failed — is Ollama running?";
+    if(row)row.innerHTML='<button class="mdl-btn" onclick="dl(\''+name+'\')">Retry</button>';
+  }
+}
+function finishSetup(){goHome();}
+
+// ---------- router ----------
+let STATE={view:"home"};
+function goHome(){STATE={view:"home"};render();scrollTo(0,0);}
+function go(view,opts={}){
+  if(view==="lesson"){
+    if(opts.lessonId==="net-2"){location.href="lesson.html";return;}
+    const f=findLesson(opts.lessonId);if(f&&f.lesson.type==="sim"){location.href="simulator.html";return;}
+  }
+  STATE={view,...opts};
+  if(view==="models"){renderModels();scrollTo(0,0);return;}
+  render();scrollTo(0,0);
+}
+
+// ---------- views ----------
+function viewHome(){
+  const nm=PROFILE&&PROFILE.name?PROFILE.name:"";
+  let h=`<div class="hero"><div class="ey">// ${nm?("WELCOME BACK, "+nm.toUpperCase()):"FIND YOUR PATH"}</div>
+    <h1>Cybersecurity for <span class="a">everyone</span> — pick your side, pick your pace.</h1>
+    <p>Red or blue, cloud or AI or GRC, zero or already-experienced. Every track teaches the same way: understand it with visuals, practise it live, prove it on real work. Nothing is locked — go where you want.</p></div>`;
+  {const s2=computeStreak();let dc=0;TRACKS.forEach(t=>dc+=stats(t).done);
+   h+=`<div class="streakbar">
+     <button class="schip flame" onclick="go('progress')"><span class="big">🔥 ${s2.current}</span><span class="lbl">day streak</span></button>
+     <button class="schip" onclick="go('progress')"><span class="big">📚 ${dc}</span><span class="lbl">lessons done</span></button>
+     <button class="schip" onclick="go('progress')"><span class="big">📅 ${s2.activeDays}</span><span class="lbl">active days</span></button>
+   </div>`;}
+  if(PROFILE&&PROFILE.rec){
+    const t=findTrack(PROFILE.rec.trackId);
+    if(t)h+=`<button class="rec" onclick="go('track',{trackId:'${t.id}'})">
+      <div class="ic">★</div><div class="meta"><div class="k">RECOMMENDED FOR YOU</div>
+      <div class="t">${t.name}</div><div class="sub">${PROFILE.rec.why}</div></div><div class="go">Start →</div></button>`;
+  }
+  let cont=null;
+  for(const t of TRACKS){if(!t.ready)continue;const f=flat(t).find(l=>!DONE.has(l.id));if(f&&stats(t).done>0){cont={t,l:f};break;}}
+  if(cont)h+=`<button class="continue" onclick="go('lesson',{lessonId:'${cont.l.id}'})">
+    <div class="ic">${TY[cont.l.type]}</div><div class="meta"><div class="k">CONTINUE</div>
+    <div class="t">${cont.l.title}</div><div class="sub">${cont.t.name}${cont.l.meta?" · "+cont.l.meta:""}</div></div><div class="go">Resume →</div></button>`;
+
+  for(const grp of GROUPS){
+    const list=TRACKS.filter(t=>t.group===grp);if(!list.length)continue;
+    h+=`<div class="group-lbl"><h2>${grp.toUpperCase()}</h2><span class="d">${list.length} tracks</span></div><div class="paths">`;
+    for(const t of list){
+      const st=stats(t);
+      const segs=["Foundations","Core","Applied"].map(lv=>{
+        const has=(t.levels[lv]||[]).length;const p=Math.round(levelProg(t,lv)*100);
+        return `<div class="lvl"><div class="bar"><i style="width:${has?p:0}%"></i></div><div class="nm">${LEVEL_PLAIN[lv]}</div></div>`;
+      }).join("");
+      const car=CAREERS[t.id];
+      h+=`<button class="path" onclick="go('track',{trackId:'${t.id}'})">
+        <span class="badge ${t.ready?"ready":"dev"}">${t.ready?"ready":"in development"}</span>
+        <div class="top"><div class="ic" style="background:${iconBg(t.id)}">${icon(t.id)}</div>
+          <div><div class="ttl">${t.name}</div>${car?`<div class="careers">${car.roles.slice(0,3).join(" · ")}</div>`:""}</div></div>
+        <div class="blurb">${t.blurb}</div>
+        <div class="levels">${segs}</div>
+        <div class="foot"><span class="stat">${st.total} lessons${st.done?` · ${st.done} done`:""}</span><span class="go">Open →</span></div>
+      </button>`;
+    }
+    h+=`</div>`;
+  }
+  // extras
+  h+=`<div class="group-lbl"><h2>CAREER TOOLS</h2><span class="d">beyond the lessons</span></div>
+    <div class="tiles">
+      <button class="tile" onclick="go('interview')"><div class="ic">🎤</div><div><div class="ttl">Interview prep</div><div class="d">Practise real interview questions by role, with model answers &amp; Sentinel.</div></div></button>
+      <button class="tile" onclick="go('models')"><div class="ic">🧠</div><div><div class="ttl">AI models</div><div class="d">Download &amp; switch the local model that powers Sentinel.</div></div></button>
+    </div>`;
+  return h;
+}
+
+function viewTrack(){
+  const t=findTrack(STATE.trackId);const st=stats(t);const rec=t.ready?firstRec(t):null;const car=CAREERS[t.id];
+  let h=`<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><span>${t.name}</span></div>
+    <div class="track-hd"><div class="ic" style="background:${iconBg(t.id)}">${icon(t.id)}</div>
+      <div><h1>${t.name}</h1><div class="blurb">${t.blurb}</div></div></div>
+    <div class="track-progress">${st.done} of ${st.total} lessons complete${t.ready?"":" · content in development — browse the planned path below"}</div>`;
+  if(car)h+=`<div class="careers-card"><div class="h">💼 Where this leads</div>
+    <div class="intro">${car.intro}</div>
+    <div class="roles">${car.roles.map(r=>`<span class="role">${r}</span>`).join("")}</div>
+    <div class="note">// roles &amp; demand vary by region and employer — this is the general shape.</div></div>`;
+  const bc={Foundations:"f",Core:"c",Applied:"a"};
+  for(const lv of ["Foundations","Core","Applied"]){
+    const ls=t.levels[lv]||[];if(!ls.length)continue;
+    h+=`<div class="band-hd"><span class="tag ${bc[lv]}">${lv}</span><span class="lab">${LEVEL_PLAIN[lv]}</span><span class="dsc">${LEVEL_DESC[lv]}</span></div><div class="spine">`;
+    for(const l of ls){
+      const stt=DONE.has(l.id)?"done":(l.id===rec?"rec":"");
+      const label=stt==="done"?'<span class="state done">✓ done</span>':stt==="rec"?'<span class="state rec">▸ recommended</span>':'<span class="state">open</span>';
+      h+=`<div class="node ${stt}"><button class="lcard" onclick="go('lesson',{lessonId:'${l.id}'})">
+        <div class="type">${TY[l.type]}</div>
+        <div class="body"><div class="ttl">${l.title}</div><div class="meta">${l.meta||l.type}</div></div>${label}</button></div>`;
+    }
+    h+=`</div>`;
+  }
+  return h;
+}
+
+function mdToHtml(md){
+  const lines=(md||"").split("\n");let html="",i=0,list=[];
+  const inl=t=>t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  const flush=()=>{if(list.length){html+="<ul>"+list.map(x=>"<li>"+inl(x)+"</li>").join("")+"</ul>";list=[];}};
+  while(i<lines.length){const ln=lines[i];
+    if(ln.startsWith("```")){flush();const c=[];i++;while(i<lines.length&&!lines[i].startsWith("```")){c.push(lines[i]);i++;}i++;html+="<pre><code>"+c.join("\n").replace(/</g,"&lt;")+"</code></pre>";continue;}
+    if(ln.startsWith("### ")){flush();html+="<h3>"+inl(ln.slice(4))+"</h3>";}
+    else if(ln.startsWith("## ")){flush();html+="<h3>"+inl(ln.slice(3))+"</h3>";}
+    else if(ln.startsWith("- ")){list.push(ln.slice(2));}
+    else if(ln.trim()===""){flush();}
+    else{flush();html+="<p>"+inl(ln)+"</p>";}
+    i++;}
+  flush();return html;
+}
+let LQUIZ=null;
+function viewLesson(){
+  const f=findLesson(STATE.lessonId);if(!f)return `<p>Lesson not found.</p>`;
+  const {track,lesson}=f;const done=DONE.has(lesson.id);
+  const crumb=`<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><a onclick="go('track',{trackId:'${track.id}'})">${track.name}</a><span class="sep">/</span><span>${lesson.title}</span></div>`;
+  const head=`<div class="lesson-hd"><div class="kind">${TY[lesson.type]} ${lesson.type.toUpperCase()}${lesson.meta?" · "+lesson.meta:""}</div><h1>${lesson.title}</h1></div>`;
+  const completeBtn=`<div class="complete-row"><button class="btn ghost" onclick="go('track',{trackId:'${track.id}'})">← back to path</button><button class="btn ${done?"ghost":"teal"}" onclick="toggleDone('${lesson.id}','${track.id}')">${done?"✓ completed — undo":"Mark complete"}</button></div>`;
+  const content=window.LESSONS&&LESSONS[lesson.id];
+  if(!content){
+    return crumb+head+`<div class="panel"><div class="ph">This lesson isn't written yet.<br/>The full <b style="color:var(--amber)">Networking</b> track is complete — more tracks are being written, lesson by lesson.</div></div>`+completeBtn;
+  }
+  LQUIZ={qs:content.checkpoint||[],idx:0,score:0,answered:false,lessonId:lesson.id,trackId:track.id};
+  const recallBtn='<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);"><p style="color:var(--dim);font-size:13px;margin:0 0 8px;">Lock it in with active recall — explain it back and let Sentinel check you.</p><button class="btn" onclick="practiceRecall()">🎤 Explain it to Sentinel</button></div>';
+  // build tabs dynamically from whatever this lesson provides
+  const tabs=[];
+  tabs.push({id:"theory",label:"Theory",html:`<div class="prose">${mdToHtml(content.theory)}</div>`});
+  if(content.commands)tabs.push({id:"commands",label:"Commands & cheat-sheet",html:`<div class="prose">${mdToHtml(content.commands)}</div>`});
+  if(content.lab)tabs.push({id:"lab",label:"Lab",html:`<div class="prose">${mdToHtml(content.lab)}</div>`+recallBtn});
+  const pr=content.practice;
+  if(pr && !content.lab){
+    const phtml=(pr.type==="sim")
+      ? `<p>${pr.text||"Practise this live."}</p><a class="launch" href="${pr.url}" target="_blank" rel="noopener">${pr.label||"Launch"} →</a>`
+      : `<p>${pr.text||"The fastest way to lock this in is active recall — explain it in your own words and let Sentinel check you."}</p><button class="btn" onclick="practiceRecall()">🎤 Explain it to Sentinel</button>`;
+    tabs.push({id:"practice",label:"Practice",html:phtml});
+  }
+  if(content.checkpoint&&content.checkpoint.length)tabs.push({id:"check",label:"Checkpoint",html:`<div id="lqbody">${renderLQuiz()}</div>`});
+  const btns=tabs.map((t,i)=>`<button class="ltab ${i===0?"active":""}" data-tab="${t.id}" onclick="lessonTab('${t.id}')"><span class="n">${String(i+1).padStart(2,"0")}</span>${t.label}</button>`).join("");
+  const panes=tabs.map((t,i)=>`<div class="lpane panel ${i===0?"":"hide"}" data-pane="${t.id}">${t.html}</div>`).join("");
+  return crumb+head+`<div class="ltabs">${btns}</div>${panes}`+completeBtn;
+}
+function lessonTab(n){document.querySelectorAll(".ltab").forEach(b=>b.classList.toggle("active",b.dataset.tab===n));document.querySelectorAll(".lpane").forEach(p=>p.classList.toggle("hide",p.dataset.pane!==n));}
+function practiceRecall(){const f=findLesson(STATE.lessonId);if(window.HirasaAssistant&&f)HirasaAssistant.seed('I just studied "'+f.lesson.title+'". Here is my understanding in my own words:\n\n(write yours here)\n\nCan you check it, correct anything wrong, and fill any gaps?');}
+function renderLQuiz(){
+  const Q=LQUIZ.qs[LQUIZ.idx];
+  return `<div class="qmeta"><span>Question ${LQUIZ.idx+1} of ${LQUIZ.qs.length}</span><span>Score: ${LQUIZ.score}</span></div>
+    <div class="qbar"><i style="width:${LQUIZ.idx/LQUIZ.qs.length*100}%"></i></div>
+    <div class="q">${Q.q}</div>
+    <div id="lqopts">${Q.o.map((o,i)=>`<button class="opt" onclick="lessonPick(${i})">${o}</button>`).join("")}</div>
+    <div id="lqexp"></div>
+    <div class="qnav"><span></span><button class="btn" id="lqnext" disabled onclick="lessonNext()">${LQUIZ.idx<LQUIZ.qs.length-1?"Next question":"See result"}</button></div>`;
+}
+function lessonPick(i){
+  if(LQUIZ.answered)return;LQUIZ.answered=true;const Q=LQUIZ.qs[LQUIZ.idx];
+  const opts=document.querySelectorAll("#lqopts .opt");
+  opts.forEach((b,k)=>{b.disabled=true;if(k===Q.c)b.classList.add("correct");else b.classList.add("dim");});
+  if(i===Q.c)LQUIZ.score++;else{opts[i].classList.add("wrong");opts[i].classList.remove("dim");}
+  document.getElementById("lqexp").innerHTML=`<div class="explain">${i===Q.c?"<b style='color:var(--teal)'>Correct.</b> ":"<b style='color:var(--red)'>Not quite.</b> "}${Q.e}</div>`;
+  document.getElementById("lqnext").disabled=false;
+  document.querySelector('[data-pane="check"] .qbar i').style.width=((LQUIZ.idx+1)/LQUIZ.qs.length*100)+"%";
+}
+function lessonNext(){
+  if(LQUIZ.idx<LQUIZ.qs.length-1){LQUIZ.idx++;LQUIZ.answered=false;document.getElementById("lqbody").innerHTML=renderLQuiz();}
+  else{const pass=LQUIZ.score>=Math.ceil(LQUIZ.qs.length*0.6);
+    document.getElementById("lqbody").innerHTML=`<div class="result"><div class="score">${LQUIZ.score}<span class="m">/${LQUIZ.qs.length}</span></div>
+      <div class="verdict ${pass?"pass":"fail"}">${pass?"Checkpoint cleared":"Give it another pass"}</div>
+      <p>${pass?"That concept is locked in. Mark the lesson complete and keep the streak going.":"Re-read the theory or ask Sentinel what tripped you up, then retry."}</p>
+      <div style="display:flex;gap:10px;justify-content:center;"><button class="btn ghost" onclick="lessonRetry()">Retry</button>${pass?'<button class="btn teal" onclick="completeFromQuiz()">Mark complete →</button>':'<button class="btn" onclick="if(window.HirasaAssistant)HirasaAssistant.open()">Ask Sentinel</button>'}</div></div>`;
+  }
+}
+function lessonRetry(){LQUIZ.idx=0;LQUIZ.score=0;LQUIZ.answered=false;document.getElementById("lqbody").innerHTML=renderLQuiz();}
+function completeFromQuiz(){toggleDone(LQUIZ.lessonId,LQUIZ.trackId);}
+function toggleDone(id,trackId){const adding=!DONE.has(id);if(adding){DONE.add(id);recordActivity();}else DONE.delete(id);saveDone();go('track',{trackId});}
+
+function viewInterview(){
+  let h=`<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><span>Interview prep</span></div>
+    <div class="hero" style="margin-bottom:22px;"><div class="ey">// CAREER TOOLS</div><h1>Interview prep</h1>
+    <p>Practise the questions you'll actually be asked. Pick a role, reveal the model answer, or rehearse out loud with Sentinel acting as your interviewer.</p></div>
+    <div class="iv-cats">`;
+  for(const c of INTERVIEW){
+    h+=`<button class="iv-cat" onclick="go('ivcat',{catId:'${c.id}'})"><div class="ic">${c.icon}</div>
+      <div class="ttl">${c.cat}</div><div class="d">${c.qs.length} questions</div></button>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+function viewIvCat(){
+  const c=INTERVIEW.find(x=>x.id===STATE.catId);if(!c)return "<p>Not found.</p>";
+  let h=`<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><a onclick="go('interview')">Interview prep</a><span class="sep">/</span><span>${c.cat}</span></div>
+    <div class="hero" style="margin-bottom:22px;"><h1>${c.icon} ${c.cat}</h1><p>Reveal the model answer, or hit “Practise with Sentinel” to rehearse your own and get feedback.</p></div>`;
+  c.qs.forEach((item,i)=>{
+    const seed="Act as my interviewer for a "+c.cat+" role. Ask me this question, wait for my answer, then give me concise feedback and a stronger version:\\n\\n\""+item.q.replace(/"/g,'\\"')+"\"";
+    h+=`<div class="qcard" id="q${i}"><div class="q">${item.q}</div>
+      <div class="actions">
+        <button class="btn ghost" onclick="toggleAns(${i})">Reveal model answer</button>
+        <button class="btn" onclick="practise(\`${seed}\`)">🎤 Practise with Sentinel</button>
+      </div>
+      <div class="ans">${item.a}</div></div>`;
+  });
+  return h;
+}
+function toggleAns(i){document.getElementById("q"+i).classList.toggle("open");}
+function practise(seed){if(window.HirasaAssistant){HirasaAssistant.seed(seed);}else{alert("Assistant loading — try again in a second.");}}
+
+function viewProgress(){
+  const st=computeStreak();let dc=0;TRACKS.forEach(t=>dc+=stats(t).done);
+  const nm=PROFILE&&PROFILE.name?(", "+PROFILE.name):"";
+  return `<div class="crumb"><a onclick="goHome()">Home</a><span class="sep">/</span><span>Progress</span></div>
+    <div class="hero" style="margin-bottom:20px;"><div class="ey">// YOUR TRAINING LOG</div>
+    <h1>Keep the chain going${nm}.</h1>
+    <p>Every lesson you finish lights up a day. Streaks are built one day at a time — show up, even a little.</p></div>
+    <div class="streakbar">
+      <div class="schip flame"><span class="big">🔥 ${st.current}</span><span class="lbl">current streak (days)</span></div>
+      <div class="schip best"><span class="big">🏆 ${st.longest}</span><span class="lbl">longest streak</span></div>
+      <div class="schip"><span class="big">📚 ${dc}</span><span class="lbl">lessons completed</span></div>
+      <div class="schip"><span class="big">📅 ${st.activeDays}</span><span class="lbl">active days</span></div>
+    </div>
+    <div class="motiv">“${motivationLine(st.current)}”</div>
+    <div class="panel"><h3 style="margin-bottom:14px;">Activity — last 22 weeks</h3>
+      ${renderHeatmap()}
+      <div class="hm-legend">Less ${[0,1,2,3,4].map(c=>'<span class="sq" style="background:'+cellColor(c)+'"></span>').join("")} More</div>
+      <p style="color:var(--faint);font-family:var(--fm);font-size:11px;margin-top:12px;">Finish lessons to fill your log. Everything saves on this device.</p>
+    </div>`;
+}
+function render(){
+  const a=document.getElementById("app");
+  if(STATE.view==="onboard"){renderOnb();return;}
+  if(STATE.view==="models"){renderModels();return;}
+  if(STATE.view==="home")a.innerHTML=viewHome();
+  else if(STATE.view==="track")a.innerHTML=viewTrack();
+  else if(STATE.view==="lesson")a.innerHTML=viewLesson();
+  else if(STATE.view==="interview")a.innerHTML=viewInterview();
+  else if(STATE.view==="ivcat")a.innerHTML=viewIvCat();
+  else if(STATE.view==="progress")a.innerHTML=viewProgress();
+}
+
+// ---------- boot ----------
+applySet();
+healthPing();
+if(!PROFILE){ONB={step:0,ans:{}};STATE={view:"onboard"};renderOnb();}
+else render();
+</script>
+<script src="assistant.js"></script>
+</body>
+</html>

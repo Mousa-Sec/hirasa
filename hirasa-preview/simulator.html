@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hirasa — Networking, Zero to Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#14181f; --raised:#1b212b; --sunken:#0f131a;
+    --line:#2a313d; --line-strong:#3a4454;
+    --text:#e6e9ee; --dim:#949cab; --faint:#5f6878;
+    --amber:#e8a33d; --amber-ink:#3a2a0f; --amber-soft:rgba(232,163,61,.12); --amber-line:rgba(232,163,61,.35);
+    --teal:#4bc2a8; --teal-soft:rgba(75,194,168,.12);
+    --red:#e5604d; --red-soft:rgba(229,96,77,.12);
+    --blue:#5aa9e6; --blue-soft:rgba(90,169,230,.12);
+    --fd:"Space Grotesk",system-ui,sans-serif; --fb:"Inter",system-ui,sans-serif; --fm:"JetBrains Mono",monospace;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4{font-family:var(--fd);margin:0;line-height:1.15;letter-spacing:-.01em;font-weight:600;}
+  code,.mono{font-family:var(--fm);}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 90px;}
+
+  /* path rail */
+  .rail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--fm);font-size:12px;color:var(--faint);margin-bottom:28px;}
+  .rail .step{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;}
+  .rail .step.done{color:var(--teal);border-color:var(--teal);}
+  .rail .step.active{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft);}
+  .rail .arr{color:var(--faint);}
+
+  .eyebrow{font-family:var(--fm);font-size:12px;color:var(--amber);margin-bottom:10px;}
+  .lede h1{font-size:32px;margin-bottom:12px;}
+  .lede h1 .a{color:var(--amber);}
+  .lede p{color:var(--dim);font-size:16px;max-width:640px;}
+
+  section{margin-top:44px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .sec-head .n{font-family:var(--fm);font-size:13px;color:var(--amber);}
+  .sec-head h2{font-size:22px;}
+  .sec-sub{color:var(--dim);margin:0 0 20px;max-width:680px;}
+
+  .card{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px;}
+  .card.diagram{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;}
+  @media(max-width:760px){.card.diagram{grid-template-columns:1fr;}}
+  .card.diagram h3{font-size:18px;margin-bottom:8px;}
+  .card.diagram p{color:var(--dim);font-size:14.5px;margin:0 0 10px;}
+  .card.diagram .key{font-family:var(--fm);font-size:12px;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:6px;padding:8px 12px;}
+  .diagram svg{width:100%;height:auto;background:var(--sunken);border:1px solid var(--line);border-radius:10px;}
+
+  /* simulator */
+  .sim{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .sim-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);}
+  .sim-bar .lbl{font-family:var(--fm);font-size:12px;color:var(--dim);}
+  select{background:var(--sunken);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-family:var(--fm);font-size:13px;}
+  select:focus{outline:none;border-color:var(--amber-line);}
+  .btn{background:var(--amber);color:var(--amber-ink);font-weight:600;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-family:var(--fb);cursor:pointer;transition:filter .12s;}
+  .btn:hover{filter:brightness(1.08);} .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);}
+  .btn.ghost:hover{border-color:var(--amber-line);color:var(--amber);}
+  .sim-grid{display:grid;grid-template-columns:1.6fr 1fr;}
+  @media(max-width:820px){.sim-grid{grid-template-columns:1fr;}}
+  .stage{background:var(--sunken);border-right:1px solid var(--line);}
+  @media(max-width:820px){.stage{border-right:none;border-bottom:1px solid var(--line);}}
+  .stage svg{width:100%;height:auto;display:block;}
+  .side{padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-height:300px;}
+  .inspect{font-size:13.5px;}
+  .inspect .t{font-family:var(--fd);font-weight:600;font-size:15px;margin-bottom:6px;}
+  .inspect .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-family:var(--fm);font-size:12.5px;}
+  .inspect .row span:first-child{color:var(--faint);}
+  .inspect .desc{color:var(--dim);margin-top:8px;font-family:var(--fb);font-size:13px;}
+  .log{flex:1;background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--fm);font-size:12px;overflow-y:auto;max-height:220px;}
+  .log .line{padding:3px 0;border-bottom:1px dashed var(--line);color:var(--dim);}
+  .log .line.ok{color:var(--teal);} .log .line.hop{color:var(--amber);} .log .line.err{color:var(--red);}
+  .log .line:last-child{border-bottom:none;}
+  .missions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line);}
+  .chip{font-family:var(--fm);font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--dim);cursor:pointer;background:transparent;}
+  .chip:hover{border-color:var(--amber-line);color:var(--amber);}
+  .chip.active{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber);}
+
+  .hint{font-size:13px;color:var(--faint);font-family:var(--fm);margin-top:10px;}
+  .tie{margin-top:14px;border-left:2px solid var(--amber);padding:10px 0 10px 14px;color:var(--dim);font-size:14px;}
+  .tie b{color:var(--text);}
+
+  /* quiz */
+  .quiz .q{font-family:var(--fd);font-weight:600;font-size:16px;margin-bottom:12px;}
+  .opt{display:block;width:100%;text-align:left;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:8px;color:var(--text);font-size:14px;cursor:pointer;transition:border-color .12s;}
+  .opt:hover{border-color:var(--line-strong);}
+  .opt.correct{border-color:var(--teal);background:var(--teal-soft);}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);}
+  .qfeedback{font-size:13.5px;color:var(--dim);margin-top:6px;min-height:20px;}
+
+  footer{margin-top:60px;text-align:center;color:var(--faint);font-family:var(--fm);font-size:12px;}
+  .foot-note{max-width:620px;margin:0 auto 10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div style="margin-bottom:18px;"><a href="index.html" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#949cab;text-decoration:none;">← back to Hirasa</a></div>
+  <div class="rail">
+    <span class="step done">✓ Welcome</span><span class="arr">→</span>
+    <span class="step active">Networking</span><span class="arr">→</span>
+    <span class="step">Linux &amp; the shell</span><span class="arr">→</span>
+    <span class="step">How attacks work</span><span class="arr">→</span>
+    <span class="step">DFIR cases</span>
+  </div>
+
+  <div class="lede">
+    <div class="eyebrow">// FOUNDATIONS · MODULE 01</div>
+    <h1>Networking, from <span class="a">zero</span>.</h1>
+    <p>Before you can defend a network, you have to see one clearly. We'll build the picture one piece at a time — what the boxes are, how a message finds its way — and then you'll drive a live network yourself and watch a packet travel.</p>
+  </div>
+
+  <!-- ===== THEORY ===== -->
+  <section>
+    <div class="sec-head"><span class="n">01</span><h2>The three boxes every network has</h2></div>
+    <p class="sec-sub">Almost every network, from your bedroom to a bank, is built from three ideas. Learn these and the rest is detail.</p>
+
+    <!-- SWITCH -->
+    <div class="card diagram">
+      <div>
+        <h3>The switch — the room</h3>
+        <p>A switch connects devices that are in the <b>same</b> network, like people in one room. When PC-A talks to PC-B, the switch just passes the message across — it knows each device by its hardware (MAC) address.</p>
+        <div class="key">Think: "same room → the switch handles it. No directions needed."</div>
+      </div>
+      <svg viewBox="0 0 360 200" role="img" aria-label="A switch connecting three PCs in one network">
+        <rect x="140" y="150" width="80" height="26" rx="5" fill="#243040" stroke="#4bc2a8"/>
+        <text x="180" y="167" text-anchor="middle" fill="#4bc2a8" font-family="JetBrains Mono" font-size="11">SWITCH</text>
+        <!-- pcs -->
+        <g font-family="JetBrains Mono" font-size="9" fill="#949cab">
+          <rect x="40" y="30" width="46" height="34" rx="4" fill="#1b212b" stroke="#5aa9e6"/><text x="63" y="51" text-anchor="middle" fill="#e6e9ee">PC-A</text>
+          <rect x="157" y="30" width="46" height="34" rx="4" fill="#1b212b" stroke="#5aa9e6"/><text x="180" y="51" text-anchor="middle" fill="#e6e9ee">PC-B</text>
+          <rect x="274" y="30" width="46" height="34" rx="4" fill="#1b212b" stroke="#5aa9e6"/><text x="297" y="51" text-anchor="middle" fill="#e6e9ee">PC-C</text>
+        </g>
+        <g stroke="#3a4454" stroke-width="1.5">
+          <line x1="63" y1="64" x2="160" y2="150"/>
+          <line x1="180" y1="64" x2="180" y2="150"/>
+          <line x1="297" y1="64" x2="200" y2="150"/>
+        </g>
+        <text x="180" y="195" text-anchor="middle" fill="#5f6878" font-family="JetBrains Mono" font-size="9">one network · 192.168.1.0/24</text>
+      </svg>
+    </div>
+
+    <!-- ROUTER -->
+    <div class="card diagram">
+      <div>
+        <h3>The router — the doorway between rooms</h3>
+        <p>A switch can't reach another network. A <b>router</b> sits between two networks and forwards messages from one to the other, deciding the path by IP address. Your "default gateway" is just the router your PC sends to when the destination isn't local.</p>
+        <div class="key">Think: "different room → send it to the router (the gateway)."</div>
+      </div>
+      <svg viewBox="0 0 360 200" role="img" aria-label="A router connecting two networks">
+        <circle cx="180" cy="100" r="26" fill="#243040" stroke="#e8a33d"/>
+        <text x="180" y="104" text-anchor="middle" fill="#e8a33d" font-family="JetBrains Mono" font-size="10">R1</text>
+        <g font-family="JetBrains Mono" font-size="9">
+          <ellipse cx="70" cy="100" rx="52" ry="40" fill="none" stroke="#3a4454" stroke-dasharray="4 4"/>
+          <text x="70" y="100" text-anchor="middle" fill="#5aa9e6">Net A</text>
+          <text x="70" y="150" text-anchor="middle" fill="#5f6878">192.168.1.0/24</text>
+          <ellipse cx="290" cy="100" rx="52" ry="40" fill="none" stroke="#3a4454" stroke-dasharray="4 4"/>
+          <text x="290" y="100" text-anchor="middle" fill="#4bc2a8">Net B</text>
+          <text x="290" y="150" text-anchor="middle" fill="#5f6878">192.168.2.0/24</text>
+        </g>
+        <g stroke="#e8a33d" stroke-width="1.5">
+          <line x1="122" y1="100" x2="154" y2="100"/>
+          <line x1="206" y1="100" x2="238" y2="100"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- SUBNET / IP -->
+    <div class="card diagram">
+      <div>
+        <h3>The IP address — street and house number</h3>
+        <p>An IP like <code>192.168.1.10</code> has two parts. The <b>network</b> part (the street) says which network you're on; the <b>host</b> part (the house) picks the device. The <code>/24</code> tells you where the split is — here, the first three numbers are the street.</p>
+        <div class="key">Same street = same subnet = the switch can reach it. Different street = you need the router.</div>
+      </div>
+      <svg viewBox="0 0 360 200" role="img" aria-label="An IP address split into network and host parts">
+        <g font-family="JetBrains Mono">
+          <rect x="30" y="70" width="190" height="46" rx="6" fill="#1b212b" stroke="#5aa9e6"/>
+          <rect x="220" y="70" width="80" height="46" rx="6" fill="#1b212b" stroke="#4bc2a8"/>
+          <text x="125" y="99" text-anchor="middle" fill="#5aa9e6" font-size="18">192.168.1</text>
+          <text x="260" y="99" text-anchor="middle" fill="#4bc2a8" font-size="18">.10</text>
+          <text x="125" y="140" text-anchor="middle" fill="#5aa9e6" font-size="11">NETWORK (the street)</text>
+          <text x="260" y="140" text-anchor="middle" fill="#4bc2a8" font-size="11">HOST</text>
+          <text x="165" y="48" text-anchor="middle" fill="#e8a33d" font-size="12">/24  →  split after 3 octets</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== SIMULATOR ===== -->
+  <section>
+    <div class="sec-head"><span class="n">02</span><h2>Now drive it yourself</h2></div>
+    <p class="sec-sub">This is a live network. Click any device to inspect it. Then pick where a packet starts and where it's going, and watch how it gets there — and why. This is the muscle the diagrams can't give you.</p>
+
+    <div class="sim">
+      <div class="sim-bar">
+        <span class="lbl">Send from</span>
+        <select id="src"></select>
+        <span class="lbl">to</span>
+        <select id="dst"></select>
+        <button class="btn" id="send">▸ Send packet</button>
+        <button class="btn ghost" id="reset">Reset</button>
+      </div>
+
+      <div class="sim-grid">
+        <div class="stage">
+          <svg id="canvas" viewBox="0 0 820 440" aria-label="Interactive network topology"></svg>
+        </div>
+        <div class="side">
+          <div class="inspect" id="inspect">
+            <div class="t">Click a device</div>
+            <div class="desc">Tap any PC, switch, or router on the left to see what it is and how it's configured.</div>
+          </div>
+          <div class="log" id="log"><div class="line">Ready. Pick a source and destination, then press Send.</div></div>
+        </div>
+      </div>
+
+      <div class="missions" id="missions">
+        <span class="lbl" style="align-self:center;">Try:</span>
+        <button class="chip" data-s="PC-A" data-d="PC-B">PC-A → PC-B (same network)</button>
+        <button class="chip" data-s="PC-A" data-d="PC-C">PC-A → PC-C (crosses the router)</button>
+        <button class="chip" data-s="PC-B" data-d="PC-D">PC-B → PC-D (far corner)</button>
+      </div>
+    </div>
+
+    <div class="tie">
+      <b>Why a defender cares:</b> almost every attack is traffic moving between these boxes. Lateral movement is a packet hopping subnets through a router it shouldn't; exfiltration is a packet leaving for a network it has no business reaching. Once you can see the path, you can see when it's wrong.
+    </div>
+    <div class="hint">Later in this track, the same canvas gains a build mode (drag your own devices) and a capture view that shows the raw packets — our in-house take on Wireshark.</div>
+  </section>
+
+  <!-- ===== CHECK ===== -->
+  <section class="quiz">
+    <div class="sec-head"><span class="n">03</span><h2>Quick check</h2></div>
+    <p class="sec-sub">One question. If the simulator clicked, this is easy.</p>
+    <div class="card">
+      <div class="q">PC-A (192.168.1.10) wants to reach a server at 192.168.2.50. What does PC-A do first?</div>
+      <button class="opt" data-c="0">Send straight to the server through the switch — they're close by.</button>
+      <button class="opt" data-c="1">Send the packet to its default gateway (the router), because the destination is on a different network.</button>
+      <button class="opt" data-c="0">Give up — PCs can't talk across networks.</button>
+      <div class="qfeedback" id="qfb"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-note">This is a prototype of Hirasa's new learning standard: <b>theory with visuals → live practice → applied cases</b>, applied to every topic. Networking shown here; the same pattern is coming to Linux, web, cloud, and DFIR.</div>
+    Hirasa // the guardian coach
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ---- topology model ----
+  const nodes = {
+    "PC-A": {type:"pc", x:70,  y:90,  ip:"192.168.1.10", net:"192.168.1", mask:"/24", gw:"192.168.1.1"},
+    "PC-B": {type:"pc", x:70,  y:350, ip:"192.168.1.11", net:"192.168.1", mask:"/24", gw:"192.168.1.1"},
+    "SW1":  {type:"sw", x:250, y:220},
+    "R1":   {type:"rt", x:410, y:220, ips:["192.168.1.1","192.168.2.1"]},
+    "SW2":  {type:"sw", x:570, y:220},
+    "PC-C": {type:"pc", x:750, y:90,  ip:"192.168.2.10", net:"192.168.2", mask:"/24", gw:"192.168.2.1"},
+    "PC-D": {type:"pc", x:750, y:350, ip:"192.168.2.11", net:"192.168.2", mask:"/24", gw:"192.168.2.1"},
+  };
+  const links = [["PC-A","SW1"],["PC-B","SW1"],["SW1","R1"],["R1","SW2"],["SW2","PC-C"],["SW2","PC-D"]];
+  const adj = {}; Object.keys(nodes).forEach(k=>adj[k]=[]);
+  links.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);});
+
+  function bfs(s,t){
+    const q=[[s]],seen={}; seen[s]=1;
+    while(q.length){const p=q.shift();const last=p[p.length-1];
+      if(last===t)return p;
+      for(const n of adj[last]) if(!seen[n]){seen[n]=1;q.push([...p,n]);}}
+    return null;
+  }
+
+  const NS="http://www.w3.org/2000/svg";
+  const svg=document.getElementById("canvas");
+  function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+  const COL={pc:"#5aa9e6",sw:"#4bc2a8",rt:"#e8a33d"};
+  function draw(){
+    svg.innerHTML="";
+    // subnet backdrops
+    svg.appendChild(el("rect",{x:20,y:30,width:170,height:380,rx:14,fill:"rgba(90,169,230,.05)",stroke:"#2a313d","stroke-dasharray":"5 5"}));
+    svg.appendChild(el("rect",{x:630,y:30,width:170,height:380,rx:14,fill:"rgba(75,194,168,.05)",stroke:"#2a313d","stroke-dasharray":"5 5"}));
+    let t1=el("text",{x:105,y:52,"text-anchor":"middle",fill:"#5aa9e6","font-family":"JetBrains Mono","font-size":"11"});t1.textContent="Net A · 192.168.1.0/24";svg.appendChild(t1);
+    let t2=el("text",{x:715,y:52,"text-anchor":"middle",fill:"#4bc2a8","font-family":"JetBrains Mono","font-size":"11"});t2.textContent="Net B · 192.168.2.0/24";svg.appendChild(t2);
+    // links
+    links.forEach(([a,b])=>{const A=nodes[a],B=nodes[b];
+      svg.appendChild(el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:"#3a4454","stroke-width":"2",id:"L-"+a+"-"+b}));});
+    // nodes
+    for(const id in nodes){const n=nodes[id];const g=el("g",{style:"cursor:pointer",class:"node"});g.dataset.id=id;
+      if(n.type==="pc"){
+        g.appendChild(el("rect",{x:n.x-30,y:n.y-22,width:60,height:40,rx:6,fill:"#1b212b",stroke:COL.pc,"stroke-width":"1.5"}));
+        g.appendChild(el("rect",{x:n.x-20,y:n.y-14,width:40,height:20,rx:2,fill:"#0f131a",stroke:"#2a313d"}));
+        let ipt=el("text",{x:n.x,y:n.y+34,"text-anchor":"middle",fill:"#5f6878","font-family":"JetBrains Mono","font-size":"9"});ipt.textContent=n.ip;g.appendChild(ipt);
+      } else if(n.type==="sw"){
+        g.appendChild(el("rect",{x:n.x-34,y:n.y-16,width:68,height:32,rx:5,fill:"#243040",stroke:COL.sw,"stroke-width":"1.5"}));
+        for(let i=0;i<4;i++)g.appendChild(el("rect",{x:n.x-26+i*14,y:n.y+8,width:8,height:5,fill:"#4bc2a8"}));
+      } else {
+        g.appendChild(el("circle",{cx:n.x,cy:n.y,r:26,fill:"#243040",stroke:COL.rt,"stroke-width":"1.5"}));
+        g.appendChild(el("path",{d:`M${n.x-10},${n.y} h20 M${n.x+4},${n.y-6} l6,6 l-6,6`,stroke:COL.rt,"stroke-width":"1.5",fill:"none"}));
+      }
+      let lab=el("text",{x:n.x,y:n.type==="rt"?n.y+5:n.y+2,"text-anchor":"middle",fill:n.type==="pc"?"#e6e9ee":COL[n.type],"font-family":"JetBrains Mono","font-size":n.type==="pc"?"10":"11","font-weight":"600"});
+      lab.textContent=id; if(n.type==="pc")lab.setAttribute("y",n.y-2);
+      g.appendChild(lab);
+      g.addEventListener("click",()=>inspect(id));
+      svg.appendChild(g);
+    }
+  }
+
+  function inspect(id){
+    const n=nodes[id];const box=document.getElementById("inspect");
+    let rows="",desc="";
+    if(n.type==="pc"){
+      rows=`<div class="row"><span>role</span><span>End device (PC)</span></div>
+            <div class="row"><span>IP address</span><span>${n.ip}${n.mask}</span></div>
+            <div class="row"><span>network</span><span>${n.net}.0/24</span></div>
+            <div class="row"><span>gateway</span><span>${n.gw}</span></div>`;
+      desc="This is where traffic starts and ends. When it wants to reach another device, it first asks: is that address on my network? If yes, straight through the switch. If no, hand it to the gateway.";
+    } else if(n.type==="sw"){
+      rows=`<div class="row"><span>role</span><span>Switch (Layer 2)</span></div>
+            <div class="row"><span>forwards by</span><span>MAC address</span></div>
+            <div class="row"><span>scope</span><span>one network only</span></div>`;
+      desc="Connects devices inside a single network. It has no idea what an IP is — it moves frames between ports by hardware address. It cannot reach another network on its own.";
+    } else {
+      rows=`<div class="row"><span>role</span><span>Router (Layer 3)</span></div>
+            <div class="row"><span>interface A</span><span>${n.ips[0]}</span></div>
+            <div class="row"><span>interface B</span><span>${n.ips[1]}</span></div>
+            <div class="row"><span>forwards by</span><span>IP address</span></div>`;
+      desc="The doorway between networks. It has one foot in each network and decides, by IP address, how to pass traffic from one side to the other. It is the 'default gateway' those PCs point at.";
+    }
+    box.innerHTML=`<div class="t">${id}</div>${rows}<div class="desc">${desc}</div>`;
+  }
+
+  const logEl=document.getElementById("log");
+  function log(msg,cls){const d=document.createElement("div");d.className="line"+(cls?" "+cls:"");d.textContent=msg;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;}
+  function clearLog(){logEl.innerHTML="";}
+
+  function fillSelects(){
+    const pcs=Object.keys(nodes).filter(k=>nodes[k].type==="pc");
+    for(const sel of [document.getElementById("src"),document.getElementById("dst")]){
+      sel.innerHTML=""; pcs.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p+" ("+nodes[p].ip+")";sel.appendChild(o);});
+    }
+    document.getElementById("dst").selectedIndex=2;
+  }
+
+  function highlight(path,on){
+    for(let i=0;i<path.length-1;i++){
+      const a=path[i],b=path[i+1];
+      const line=document.getElementById("L-"+a+"-"+b)||document.getElementById("L-"+b+"-"+a);
+      if(line){line.setAttribute("stroke",on?"#e8a33d":"#3a4454");line.setAttribute("stroke-width",on?"3":"2");}
+    }
+  }
+
+  let busy=false;
+  function send(){
+    if(busy)return;
+    const s=document.getElementById("src").value, t=document.getElementById("dst").value;
+    clearLog();
+    if(s===t){log("Source and destination are the same device.","err");return;}
+    const S=nodes[s],T=nodes[t];
+    const sameNet=S.net===T.net;
+    log(`${s} (${S.ip}) wants to reach ${t} (${T.ip}).`);
+    if(sameNet){
+      log(`Same network — both on ${S.net}.0/24. No router needed; the switch handles it.`,"ok");
+    } else {
+      log(`Different networks: ${S.net}.0/24 vs ${T.net}.0/24.`,"hop");
+      log(`So ${s} sends to its default gateway ${S.gw} (the router) to cross over.`,"hop");
+    }
+    const path=bfs(s,t);
+    if(!path){log("No path — these devices aren't connected.","err");return;}
+    animate(path,sameNet);
+  }
+
+  function animate(path,sameNet){
+    busy=true; highlight(path,true);
+    const pts=path.map(id=>({x:nodes[id].x,y:nodes[id].y,id}));
+    const dot=el("circle",{r:7,fill:"#e8a33d",stroke:"#14181f","stroke-width":"2"});svg.appendChild(dot);
+    let seg=0;
+    function hop(){
+      if(seg>=pts.length-1){
+        svg.removeChild(dot);
+        log(`✓ Packet delivered to ${path[path.length-1]}.`,"ok");
+        setTimeout(()=>highlight(path,false),600);
+        busy=false;return;
+      }
+      const a=pts[seg],b=pts[seg+1];
+      if(nodes[b.id].type==="rt")log(`→ reaches router ${b.id}, which routes it to the other network.`,"hop");
+      else if(nodes[b.id].type==="sw")log(`→ through switch ${b.id}.`);
+      const start=performance.now(),dur=620;
+      function step(now){
+        const k=Math.min((now-start)/dur,1);
+        dot.setAttribute("cx",a.x+(b.x-a.x)*k);
+        dot.setAttribute("cy",a.y+(b.y-a.y)*k);
+        if(k<1)requestAnimationFrame(step);else{seg++;hop();}
+      }
+      requestAnimationFrame(step);
+    }
+    hop();
+  }
+
+  document.getElementById("send").addEventListener("click",send);
+  document.getElementById("reset").addEventListener("click",()=>{clearLog();log("Ready. Pick a source and destination, then press Send.");document.getElementById("inspect").innerHTML='<div class="t">Click a device</div><div class="desc">Tap any PC, switch, or router on the left to see what it is and how it\'s configured.</div>';});
+  document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");
+    document.getElementById("src").value=c.dataset.s;document.getElementById("dst").value=c.dataset.d;send();
+  }));
+
+  // quiz
+  document.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{
+    const correct=o.dataset.c==="1";
+    document.querySelectorAll(".opt").forEach(x=>{x.classList.remove("correct","wrong");if(x.dataset.c==="1")x.classList.add("correct");});
+    if(!correct)o.classList.add("wrong");
+    document.getElementById("qfb").textContent=correct
+      ?"Exactly. Different network → it goes to the default gateway (router) first. That's the whole game."
+      :"Not quite — 192.168.2.x is a different network from 192.168.1.x, so the switch can't reach it. It must go via the router. (The correct answer is highlighted.)";
+  }));
+
+  draw();fillSelects();
+})();
+</script>
+<script src="sentinel.js"></script>
+<script>window.HIRASA_CTX="the Networking packet-tracer simulator (building a topology and sending packets between PCs across switches and a router)";</script>
+<script src="assistant.js"></script>
+</body>
+</html>
