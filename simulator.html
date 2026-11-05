@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --ink:#14181f; --raised:#1b212b; --sunken:#0f131a;
-    --line:#2a313d; --line-strong:#3a4454;
-    --text:#e6e9ee; --dim:#949cab; --faint:#5f6878;
-    --amber:#e8a33d; --amber-ink:#3a2a0f; --amber-soft:rgba(232,163,61,.12); --amber-line:rgba(232,163,61,.35);
+    --ink:#0a0a0b; --raised:#111113; --sunken:#0a0a0b;
+    --line:#232328; --line-strong:#34343c;
+    --text:#ededef; --dim:#a1a1aa; --faint:#6b6b74;
+    --amber:#f2a93b; --amber-ink:#1a1206; --amber-soft:rgba(232,163,61,.12); --amber-line:rgba(232,163,61,.35);
     --teal:#4bc2a8; --teal-soft:rgba(75,194,168,.12);
     --red:#e5604d; --red-soft:rgba(229,96,77,.12);
     --blue:#5aa9e6; --blue-soft:rgba(90,169,230,.12);
-    --fd:"Space Grotesk",system-ui,sans-serif; --fb:"Inter",system-ui,sans-serif; --fm:"JetBrains Mono",monospace;
+    --fd:"Inter",system-ui,sans-serif; --fb:"Inter",system-ui,sans-serif; --fm:"JetBrains Mono",monospace;
     box-sizing:border-box;
     padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   }
@@ -101,15 +101,8 @@
 <body>
 <div class="wrap">
 
-  <div style="margin-bottom:18px;"><a href="index.html" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#949cab;text-decoration:none;">← back to Hirasa</a></div>
-  <div class="rail">
-    <span class="step done">✓ Welcome</span><span class="arr">→</span>
-    <span class="step active">Networking</span><span class="arr">→</span>
-    <span class="step">Linux &amp; the shell</span><span class="arr">→</span>
-    <span class="step">How attacks work</span><span class="arr">→</span>
-    <span class="step">DFIR cases</span>
-  </div>
-
+  <div style="margin-bottom:18px;"><a href="index.html#/lesson/net-3/practice" style="font-size:14px;color:#a1a1aa;text-decoration:none;">← Back to the lesson</a></div>
+  
   <div class="lede">
     <div class="eyebrow">// FOUNDATIONS · MODULE 01</div>
     <h1>Networking, from <span class="a">zero</span>.</h1>
@@ -424,8 +417,8 @@
   draw();fillSelects();
 })();
 </script>
-<script src="sentinel.js"></script>
+<script src="js/sentinel.js"></script>
 <script>window.HIRASA_CTX="the Networking packet-tracer simulator (building a topology and sending packets between PCs across switches and a router)";</script>
-<script src="assistant.js"></script>
+<script src="js/assistant.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Hirasa lesson content. Each entry: { theory (markdown), practice, checkpoint[] }.
    checkpoint item: { q, o:[options], c:correctIndex, e:explanation }.
    Lessons without an entry here show an honest "not written yet" placeholder. */
-window.LESSONS = {
+window.LESSONS = Object.assign(window.LESSONS || {}, {
 
 "net-1": {
   theory: `
@@ -225,7 +225,7 @@ Nobody reads captures packet by packet. You **filter**. In Wireshark you might t
 ## Why this matters
 Half of the DFIR cases in Hirasa's Blue Team track are, at heart, "read the evidence and find what doesn't belong." Packet captures are one of the richest forms of that evidence. Learn to read them and a huge amount of defensive work opens up.
 `,
-  practice: { type: "recall", text: "Our in-browser capture lab is coming. For now, lock in the layers: explain to Sentinel where you'd look in a packet to find (a) where it's going and (b) what it's carrying." },
+  practice: { type: "recall", text: "Lock in the layers: explain to Sentinel where you'd look in a packet to find (a) where it's going and (b) what it's carrying. Then go deeper in the Blue Team lesson Network forensics with Wireshark." },
   checkpoint: [
     { q: "A packet capture (pcap) is…", o: ["A type of firewall","A recording of actual network traffic","A malware scanner","A password list"], c: 1, e: "A pcap records real packets flowing past a point — headers and often contents — for inspection." },
     { q: "To find where a packet was going, you read the…", o: ["MAC address","destination IP and port","payload only","frame checksum"], c: 1, e: "Destination IP (Layer 3) + port (Layer 4) tell you the target machine and service." },
@@ -266,4 +266,4 @@ Notice the theme: these protocols were designed for a trusting world and mostly 
   ],
 },
 
-};
+});

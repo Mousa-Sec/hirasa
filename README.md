@@ -1,0 +1,54 @@
+# Hirasa · حِراسة
+
+**A free, local-first blue-team learning platform.** Learn defensive security from the
+fundamentals to SOC and DFIR work, with an AI coach (Sentinel) that runs on your own
+machine through Ollama. No accounts, no tracking: progress stays in your browser.
+
+## What's inside
+| Path | Lessons | Covers |
+|---|---|---|
+| Networking | 9 | switches, routers, subnets, ports, NAT, firewalls, packet capture, DNS/DHCP/ARP |
+| Linux & the shell | 6 | filesystem, shell, grep/find, permissions & sudo, systemd, logs & anti-forensics |
+| Web & the internet | 6 | HTTP, cookies & JWTs, TLS (RFC 9846), DNS abuse, OWASP Top 10:2025, access logs |
+| Blue Team: SOC & DFIR | 10 | SOC triage, NIST 800-61r3, Windows events, Sysmon, auditd, SIEM (SPL/Kusto), Sigma, Wireshark, phishing, forensics |
+
+Every lesson: **Theory → Commands & cheat-sheet → hands-on Lab → Checkpoint quiz**,
+with a Next button and a Mark-complete checkbox beside the Ask Sentinel button.
+
+Also: role finder onboarding, local model setup (download/switch Ollama models),
+progress profile with XP, ranks, streaks and a training heatmap, a daily challenge,
+34 interview questions with model answers, a mock interview with Sentinel feedback,
+a curated blue-team tools page, light/dark themes and accessibility settings.
+
+## Run it
+```bash
+cd hirasa
+python3 -m http.server 5500
+```
+Open **http://localhost:5500** (use the URL; opening the file directly blocks Ollama).
+
+### Sentinel (optional but recommended)
+Install [Ollama](https://ollama.com), then pick a model inside Hirasa (it recommends one
+for your RAM and can download it for you). If the browser can't reach Ollama:
+```bash
+sudo systemctl stop ollama
+OLLAMA_ORIGINS='http://localhost:5500' ollama serve
+```
+Every lesson works without Sentinel; only the chat and mock-interview feedback need it.
+
+## Project layout
+```
+index.html          app shell (nav, footer)
+css/styles.css      design system (dark/light, accessibility)
+js/app.js           router, views, progress, quizzes
+js/data.js          paths, interview bank, tools, sources
+js/sentinel.js      Ollama client (models, pull, chat)
+js/assistant.js     Ask Sentinel chat panel
+lessons/*.js        lesson content (markdown in JSON)
+simulator.html      interactive network simulator
+```
+
+## Content & licensing
+Lessons are written for Hirasa and grounded in public standards (NIST, OWASP, IETF RFCs,
+MITRE ATT&CK) and vendor documentation. No content from paid courses or proprietary
+training platforms is used. See [CREDITS.md](CREDITS.md).
