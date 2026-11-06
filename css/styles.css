@@ -1,3 +1,5 @@
+/* Bundled typeface for the Hirasa wordmark (SIL OFL 1.1, see fonts/OFL.txt) */
+@font-face{font-family:"Reem Kufi";src:url("../fonts/ReemKufi-VariableFont_wght.ttf") format("truetype");font-weight:400 700;font-display:swap;}
 /* Hirasa design system — near-black canvas, quiet borders, one amber accent. */
 :root, :root[data-theme="dark"]{
   --bg:#0a0a0b; --surface:#111113; --surface-2:#17171b; --hover:#1c1c21;
@@ -47,9 +49,12 @@ code,pre,.mono{font-family:var(--mono);}
 /* ---------- top nav ---------- */
 .nav{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;gap:18px;padding:0 28px;
   background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer;}
-.brand .mark{width:32px;height:32px;border-radius:8px;border:1px solid var(--accent-line);background:var(--accent-soft);display:grid;place-items:center;}
-.brand .word{font-weight:700;font-size:18px;letter-spacing:-.01em;}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;color:var(--text);}
+.brand .ar{font-family:"Reem Kufi",sans-serif;font-weight:700;font-size:34px;line-height:1;color:var(--text);}
+.brand .ar .ha{color:var(--accent);}
+.brand .sep{width:1px;height:22px;background:var(--border-strong);}
+.brand .lat{font-size:11px;font-weight:600;letter-spacing:.38em;color:var(--dim);}
+@media (max-width:420px){.brand .sep,.brand .lat{display:none;}}
 .nav-center{flex:1;display:flex;justify-content:center;gap:6px;}
 .dd{position:relative;}
 .dd-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;color:var(--dim);font-weight:500;}

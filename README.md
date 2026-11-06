@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg">
+    <img src="assets/logo-wordmark-light.svg" alt="Hirasa · حراسة" width="340">
+  </picture>
+</p>
+
 # Hirasa · حِراسة
 
 **A free, local-first blue-team learning platform.** Learn defensive security from the
@@ -16,7 +23,7 @@ Every lesson: **Theory → Commands & cheat-sheet → hands-on Lab → Checkpoin
 with a Next button and a Mark-complete checkbox beside the Ask Sentinel button.
 
 Also: role finder onboarding, local model setup (download/switch Ollama models),
-progress profile with XP, ranks, streaks and a training heatmap, a daily challenge,
+progress profile with XP, streaks, a training heatmap and **chess ranks** (start as a Pawn, earn promotions to Knight, Bishop, Rook and Queen), a daily challenge,
 34 interview questions with model answers, a mock interview with Sentinel feedback,
 a curated blue-team tools page, light/dark themes and accessibility settings.
 
@@ -46,6 +53,8 @@ js/sentinel.js      Ollama client (models, pull, chat)
 js/assistant.js     Ask Sentinel chat panel
 lessons/*.js        lesson content (markdown in JSON)
 simulator.html      interactive network simulator
+assets/             logo files (wordmark, icon, favicon)
+fonts/              Reem Kufi typeface for the wordmark (SIL OFL 1.1)
 ```
 
 ## Content & sources

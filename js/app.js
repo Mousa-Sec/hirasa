@@ -41,7 +41,10 @@ function nextLessonGlobal(l){const i=ALL.indexOf(l);return ALL[i+1]||null;}
 function prevLessonGlobal(l){const i=ALL.indexOf(l);return i>0?ALL[i-1]:null;}
 
 /* ---------------- XP, levels, streaks ---------------- */
-const RANKS=[[1,"Recruit"],[2,"Watcher"],[4,"Sentry"],[6,"Analyst"],[9,"Hunter"],[13,"Responder"],[18,"Guardian"],[25,"Sentinel"]];
+/* Chess ranks: every learner starts as a Pawn and is promoted as they learn.
+   There is no King rank: the King is the system you protect. */
+const RANKS=[[1,"Pawn","\u265F"],[2,"Knight","\u265E"],[4,"Bishop","\u265D"],[6,"Rook","\u265C"],[9,"Queen","\u265B"]];
+const TXT="\uFE0E"; // render chess symbols as text, not emoji
 function xpTotal(){
   const lessons=DONE.size*100;
   const quiz=Object.values(SCORES).reduce((a,b)=>a+(b||0),0)*10;
@@ -50,9 +53,9 @@ function xpTotal(){
 }
 function levelInfo(){
   const xp=xpTotal(), per=500, level=Math.floor(xp/per)+1, into=xp%per;
-  let rank=RANKS[0][1], next=null;
-  for(const [lv,name] of RANKS){ if(level>=lv) rank=name; else { next={lv,name}; break; } }
-  return {xp,level,into,per,rank,next};
+  let rank=RANKS[0][1], icon=RANKS[0][2], next=null;
+  for(const [lv,name,ic] of RANKS){ if(level>=lv){ rank=name; icon=ic; } else { next={lv,name,icon:ic}; break; } }
+  return {xp,level,into,per,rank,icon,next,label:icon+TXT+" "+rank};
 }
 function streak(){
   const active=new Set(Object.keys(ACT).filter(k=>ACT[k]>0));
@@ -173,7 +176,7 @@ function updateNav(){
   const nm=PROFILE?.name||"";
   $("#avatar").textContent=(nm.trim()[0]||"H").toUpperCase();
   const li=levelInfo(), st=streak();
-  $("#user-menu").innerHTML=`<div class="um-head"><span class="avatar">${esc((nm.trim()[0]||"H").toUpperCase())}</span><div><b>${esc(nm||"Learner")}</b><div class="eyebrow">${esc(li.rank)}</div></div></div>
+  $("#user-menu").innerHTML=`<div class="um-head"><span class="avatar">${esc((nm.trim()[0]||"H").toUpperCase())}</span><div><b>${esc(nm||"Learner")}</b><div class="eyebrow">${esc(li.label)}</div></div></div>
     <div class="um-stats"><div><b>${li.level}</b><span>Level</span></div><div><b>${li.xp}</b><span>XP</span></div><div><b>${st.current}</b><span>Streak</span></div></div>
     <button class="um-item" data-go="#/profile">Profile &amp; progress</button><button class="um-item" data-go="#/daily">Daily challenge</button>
     <button class="um-item" id="um-settings">Settings</button><button class="um-item" data-go="#/onboard">Retake role finder</button>`;
@@ -217,7 +220,7 @@ function viewHome(){
   if(cont) h+=`<button class="continue" data-go="#/lesson/${cont.l.id}"><div><div class="eyebrow accent">Continue</div><div class="t">${esc(cont.l.title)}</div><div class="s">${esc(cont.t.name)} · lesson ${cont.t.flat.indexOf(cont.l)+1} of ${cont.t.flat.length}</div></div><span class="go">Resume ${ARROW}</span></button>`;
   h+=`<div class="stats"><div class="stat"><div class="n">🔥 ${st.current}</div><div class="eyebrow l">Day streak</div></div>
     <div class="stat"><div class="n">${DONE.size}</div><div class="eyebrow l">Lessons done</div></div>
-    <div class="stat"><div class="n">${li.level}</div><div class="eyebrow l">Level · ${esc(li.rank)}</div></div>
+    <div class="stat"><div class="n">${li.level}</div><div class="eyebrow l">Level · ${esc(li.label)}</div></div>
     <div class="stat"><div class="n">${li.xp}</div><div class="eyebrow l">Total XP</div></div></div>`;
   h+=`<div class="grid">`+TRACKS.map(t=>{const s=trackStats(t);const match=t.id===rec;
     return `<button class="pcard ${match?"match":""}" data-go="#/track/${t.id}">
@@ -275,7 +278,13 @@ function viewTrack(p){
   app.querySelectorAll("[data-mark]").forEach(a=>a.onclick=()=>{setDone(a.dataset.mark,true);render();});
 }
 function setDone(id,on){
-  if(on&&!DONE.has(id)){DONE.add(id);recordActivity();saveDone();toast("Lesson complete · +100 XP");}
+  if(on&&!DONE.has(id)){
+    const before=levelInfo().rank; DONE.add(id);recordActivity();saveDone();
+    const l=findLesson(id), after=levelInfo();
+    if(l&&trackStats(l.track).done===l.track.flat.length) toast(`Path complete: ${l.track.name}. Your pawn reached the last rank!`);
+    else if(after.rank!==before) toast(`Promoted to ${after.rank}! ${after.icon}${TXT}`);
+    else toast("Lesson complete · +100 XP");
+  }
   else if(!on&&DONE.has(id)){DONE.delete(id);saveDone();toast("Marked as not complete");}
   updateNav();
 }
@@ -358,10 +367,11 @@ function pick(i){
   $("#q-next").disabled=false; document.querySelector("#quiz .q-bar i").style.width=((LQ.i+1)/LQ.qs.length*100)+"%";
 }
 function quizResult(){
-  const n=LQ.qs.length, pass=LQ.score>=Math.ceil(n*0.6);
+  const n=LQ.qs.length, pass=LQ.score>=Math.ceil(n*0.6), rankBefore=levelInfo().rank;
   const prev=SCORES[LQ.id]; if(prev==null||LQ.score>prev){SCORES[LQ.id]=LQ.score;lsSet("hirasa_scores",SCORES);}
   recordActivity();
   if(pass && !DONE.has(LQ.id)) setDone(LQ.id,true);
+  else { const li2=levelInfo(); if(li2.rank!==rankBefore) toast(`Promoted to ${li2.rank}! ${li2.icon}${TXT}`); }
   $("#quiz").innerHTML=`<div class="result"><div class="score">${LQ.score}<span>/${n}</span></div>
     <div class="verdict ${pass?"pass":"fail"}">${pass?"Checkpoint cleared":"Not yet. Give it another pass"}</div>
     <p>${pass?"This lesson is marked complete and added to your streak.":"Re-read the theory, or ask Sentinel about what tripped you up, then retry. You need "+Math.ceil(n*0.6)+" of "+n+"."}</p>
@@ -395,10 +405,13 @@ function viewProfile(){
     <div class="hero" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
       <span class="avatar lg">${esc(nm[0].toUpperCase())}</span>
       <div style="flex:1;min-width:220px;"><div class="eyebrow">Analyst profile</div><h1 style="font-size:38px;margin:6px 0 4px;">${esc(nm)}</h1>
-        <div class="eyebrow accent">${esc(li.rank)} · Level ${li.level}</div></div></div>
+        <div class="eyebrow accent">${esc(li.label)} · Level ${li.level}</div></div></div>
     <div class="card" style="margin-bottom:20px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span class="eyebrow">Level ${li.level}</span><span class="faint">${li.into} / ${li.per} XP</span></div>
       <div class="xp"><i style="width:${li.into/li.per*100}%"></i></div>
-      <div class="faint" style="font-size:12.5px;">${li.next?"Next rank: "+esc(li.next.name)+" at level "+li.next.lv:"Top rank reached."} · Earn XP from lessons (+100), checkpoint answers (+10 each) and daily challenges (+50).</div></div>
+      <div class="faint" style="font-size:12.5px;">${li.next?"Next promotion: "+esc(li.next.name)+" at level "+li.next.lv:"Top rank reached: Queen."} · Earn XP from lessons (+100), checkpoint answers (+10 each) and daily challenges (+50).</div></div>
+    <div class="card" style="margin-bottom:20px;"><div class="eyebrow" style="margin-bottom:12px;">Your promotion path</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">${RANKS.map(([lv,name,ic])=>{const on=li.level>=lv,cur=name===li.rank;return `<div style="flex:1;min-width:80px;text-align:center;padding:12px 6px;border-radius:10px;border:1px solid ${cur?"var(--accent-line)":"var(--border)"};background:${cur?"var(--accent-soft)":"transparent"};opacity:${on?1:.45}"><div style="font-size:30px;line-height:1;color:${cur?"var(--accent)":"var(--text)"}">${ic}${TXT}</div><div style="font-weight:600;font-size:13px;margin-top:6px;">${name}</div><div class="faint" style="font-size:11px;">Level ${lv}</div></div>`;}).join("")}</div>
+      <p class="muted" style="font-size:13.5px;margin:14px 0 0;">In chess, a pawn that crosses the whole board is promoted to a stronger piece. Here you start as a Pawn and earn each promotion by learning. Finish a whole path and your pawn reaches the last rank. There's no King to unlock: the King is the system you protect.</p></div>
     <div class="stats"><div class="stat"><div class="n">🔥 ${st.current}</div><div class="eyebrow l">Current streak</div></div>
       <div class="stat"><div class="n">${st.longest}</div><div class="eyebrow l">Longest streak</div></div>
       <div class="stat"><div class="n">${st.days}</div><div class="eyebrow l">Active days</div></div>
@@ -429,7 +442,7 @@ function viewDaily(){
     $("#dexp").innerHTML=`<div class="explain"><b style="color:${i===Q.c?"var(--green)":"var(--red)"}">${i===Q.c?"Correct, +50 XP.":"Not quite."}</b> ${inline(Q.e)}</div>
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;"><button class="btn ghost" data-go="#/lesson/${Q.lesson.id}">Review the lesson</button><span class="faint" style="align-self:center;font-size:13px;">Come back tomorrow for a new question.</span></div>`;};
   if(rec){show(rec.choice);return;}
-  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=+b.dataset.d;DAILY[k]={choice:i,correct:i===Q.c};lsSet("hirasa_daily",DAILY);recordActivity();show(i);updateNav();});
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=+b.dataset.d;const rb=levelInfo().rank;DAILY[k]={choice:i,correct:i===Q.c};lsSet("hirasa_daily",DAILY);recordActivity();show(i);updateNav();const la=levelInfo();if(la.rank!==rb)toast(`Promoted to ${la.rank}! ${la.icon}${TXT}`);});
 }
 
 /* ---------------- interview ---------------- */
@@ -516,6 +529,9 @@ Sentinel is an AI coach that runs **on your own machine** through Ollama. It kno
 
 ## Your data
 Progress, streaks, scores and settings are stored in this browser only. There are no accounts and no tracking.
+
+## Your rank
+Hirasa borrows from chess. Every learner starts as a **Pawn**, the humblest piece, which moves forward one square at a time. Learning earns XP, and XP earns promotions: **Knight, Bishop, Rook, Queen**. Finishing a whole path is your pawn reaching the last rank. There's no King rank, because the King is the system you defend.
 
 ## Who made it
 Hirasa was created by **Mousa Abu Aitah**, a cybersecurity student at Heriot-Watt University Dubai. The code is open source under the Apache License 2.0; the Hirasa name and logo are not licensed for reuse.

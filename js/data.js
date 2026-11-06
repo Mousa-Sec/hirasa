@@ -767,6 +767,14 @@ window.HIRASA_DATA = {
    "status": "ok"
   },
   {
+   "name": "Reem Kufi typeface",
+   "use": "The Hirasa wordmark (حراسة) and icon letter; bundled in fonts/ so the logo works offline.",
+   "lic": "SIL Open Font License 1.1 (fonts/OFL.txt). Bundled unmodified.",
+   "attr": "Reem Kufi, Copyright 2015-2022 The Reem Kufi Project Authors (github.com/aliftype/reem-kufi).",
+   "url": "https://github.com/aliftype/reem-kufi",
+   "status": "ok"
+  },
+  {
    "name": "A-poc/BlueTeam-Tools",
    "use": "Inspiration for the Tools page.",
    "lic": "No licence published, so nothing is copied. Hirasa's Tools page is written independently and links to the original.",
