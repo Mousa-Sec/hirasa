@@ -28,18 +28,32 @@ progress profile with XP, streaks, a training heatmap and **chess ranks** (start
 a curated blue-team tools page, light/dark themes and accessibility settings.
 
 ## Run it
+**Linux / macOS**
 ```bash
 cd hirasa
-python3 -m http.server 5500
+./start-hirasa.sh            # start (or reopen if it's already running)
+./start-hirasa.sh stop       # stop
+./start-hirasa.sh status     # is it running? where's my progress?
 ```
-Open **http://localhost:5500** (use the URL; opening the file directly blocks Ollama).
+**Windows:** double-click `start-hirasa.bat` and keep its window open while you learn.
+
+Hirasa opens at **http://localhost:5400** and runs in the background, so you can close
+the terminal. It needs only Python 3, nothing to install.
+
+**Your progress is saved to a file on your computer:** `~/.hirasa/progress.json`
+(`%APPDATA%\Hirasa\progress.json` on Windows). It doesn't matter which address or
+browser you use, or whether the browser clears its data. Back it up like any file, or use
+**Settings → Export progress** to move it to another computer.
+
+The local server (`server.py`, standard library only) listens on your computer only,
+refuses requests from other websites, and validates everything it saves.
 
 ### Sentinel (optional but recommended)
 Install [Ollama](https://ollama.com), then pick a model inside Hirasa (it recommends one
 for your RAM and can download it for you). If the browser can't reach Ollama:
 ```bash
 sudo systemctl stop ollama
-OLLAMA_ORIGINS='http://localhost:5500' ollama serve
+OLLAMA_ORIGINS='http://localhost:5400' ollama serve
 ```
 Every lesson works without Sentinel; only the chat and mock-interview feedback need it.
 
@@ -53,6 +67,8 @@ js/sentinel.js      Ollama client (models, pull, chat)
 js/assistant.js     Ask Sentinel chat panel
 lessons/*.js        lesson content (markdown in JSON)
 simulator.html      interactive network simulator
+server.py           local server: serves the app, saves progress to ~/.hirasa
+start-hirasa.sh     launcher (start/stop/status); start-hirasa.bat for Windows
 assets/             logo files (wordmark, icon, favicon)
 fonts/              Reem Kufi typeface for the wordmark (SIL OFL 1.1)
 ```

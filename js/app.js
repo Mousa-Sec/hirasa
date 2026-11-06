@@ -3,13 +3,21 @@
 "use strict";
 const D = window.HIRASA_DATA;
 const L = window.LESSONS || {};
+/* If js/sentinel.js didn't load, keep the app usable and say so, instead of breaking silently. */
+const SENTINEL_OK = !!window.Sentinel;
+const Sentinel = window.Sentinel || {
+  CATALOG:[], recommendFor:()=>"", getModel:()=>"unavailable", setModel:()=>{}, listModels:async()=>null,
+  pull:async()=>{throw new Error("js/sentinel.js is missing");}, chat:async()=>{throw new Error("js/sentinel.js is missing");}
+};
+if(SENTINEL_OK){ const _set=Sentinel.setModel; Sentinel.setModel=m=>{_set(m); scheduleSync();}; }
+const LESSON_FILE = {net:"lessons/net.js", linux:"lessons/linux.js", web:"lessons/web.js", blue:"lessons/blue.js"};
 const $ = (s, r=document) => r.querySelector(s);
 const app = $("#app");
 
 /* ---------------- helpers ---------------- */
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function lsGet(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} if(k.startsWith("hirasa_")) scheduleSync();}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
 function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 const todayKey = () => dateKey(new Date());
@@ -17,13 +25,17 @@ function go(hash){ if(location.hash===hash) render(); else location.hash=hash; }
 window.hirasaGo = go;
 
 /* ---------------- state ---------------- */
-let DONE    = new Set(lsGet("hirasa_done",[]));
-let PROFILE = lsGet("hirasa_profile",null);
-let ACT     = lsGet("hirasa_activity",{});
-let SCORES  = lsGet("hirasa_scores",{});
-let DAILY   = lsGet("hirasa_daily",{});
 const DEF_SET = {theme:"dark",size:"base",font:"off",contrast:"off",motion:"off"};
-let SET     = Object.assign({},DEF_SET,lsGet("hirasa_set",{}));
+let DONE, PROFILE, ACT, SCORES, DAILY, SET;
+function reloadState(){
+  DONE    = new Set(lsGet("hirasa_done",[]));
+  PROFILE = lsGet("hirasa_profile",null);
+  ACT     = lsGet("hirasa_activity",{});
+  SCORES  = lsGet("hirasa_scores",{});
+  DAILY   = lsGet("hirasa_daily",{});
+  SET     = Object.assign({},DEF_SET,lsGet("hirasa_set",{}));
+}
+reloadState();
 const saveDone = () => lsSet("hirasa_done",[...DONE]);
 function recordActivity(){const k=todayKey();ACT[k]=(ACT[k]||0)+1;lsSet("hirasa_activity",ACT);}
 
@@ -142,7 +154,11 @@ function openSettings(){
       <p class="muted" style="font-size:13.5px;margin:0 0 8px;">Hirasa (حِراسة, "guardianship") is a free, local-first blue-team learning platform. Sentinel runs on your machine through Ollama: private, offline, no accounts.</p>
       <a data-go="#/about" style="font-size:13.5px;">Read more →</a></div>
     <div class="set"><span class="eyebrow">Profile &amp; progress</span>
-      <p class="faint" style="font-size:13px;margin:0 0 10px;">Saved in this browser, and kept after you close Hirasa.</p>
+      <p class="faint" style="font-size:13px;margin:0 0 10px;">${SYNC.mode==="file"
+        ?`Saved to a file on this computer: <code>${esc(SYNC.file||"~/.hirasa/progress.json")}</code>. It works at any address and in any browser. To move to another computer, export here and import there.`
+        :`Saved in this browser only, for <code>${esc(location.origin)}</code>. Start Hirasa with <code>./start-hirasa.sh</code> to save progress to a file instead.`}</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn ghost sm" style="flex:1;" id="exp-prog">Export progress</button><button class="btn ghost sm" style="flex:1;" id="imp-prog">Import progress</button></div>
+      <input type="file" id="imp-file" accept=".json,application/json" class="hide" aria-label="Choose a Hirasa backup file"/>
       <button class="btn ghost sm" style="width:100%;margin-bottom:8px;" data-go="#/onboard">Retake the role finder</button>
       <button class="btn ghost sm" style="width:100%;color:var(--red);border-color:var(--red);" id="reset-all">Reset all progress</button></div>
   </div>`;
@@ -150,9 +166,12 @@ function openSettings(){
   dr.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{SET[b.dataset.set]=b.dataset.v;lsSet("hirasa_set",SET);applySettings();openSettings();});
   dr.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{const k=b.dataset.tog;SET[k]=SET[k]==="on"?"off":"on";lsSet("hirasa_set",SET);applySettings();openSettings();});
   $("#set-name-save").onclick=()=>{PROFILE=PROFILE||{};PROFILE.name=$("#set-name").value.trim();lsSet("hirasa_profile",PROFILE);updateNav();toast("Name saved");render();};
+  $("#exp-prog").onclick=exportProgress;
+  $("#imp-prog").onclick=()=>$("#imp-file").click();
+  $("#imp-file").onchange=e=>importProgress(e.target.files[0]);
   $("#reset-all").onclick=()=>{if(!confirm("Reset all progress, scores, streaks and your profile?"))return;
     ["hirasa_done","hirasa_profile","hirasa_activity","hirasa_scores","hirasa_daily"].forEach(k=>localStorage.removeItem(k));
-    DONE=new Set();PROFILE=null;ACT={};SCORES={};DAILY={};closeOverlays();go("#/onboard");};
+    DONE=new Set();PROFILE=null;ACT={};SCORES={};DAILY={};pushNow({cleared:true});closeOverlays();go("#/onboard");};
   Sentinel.listModels().then(list=>{const box=$("#set-models");if(!box)return;
     if(list===null){box.textContent="Can't reach Ollama.";return;}
     if(!list.length){box.textContent="No models installed yet.";return;}
@@ -295,7 +314,7 @@ function viewLesson(p){
   const l=findLesson(p[1]); if(!l) return viewHome();
   const t=l.track; const c=L[l.id];
   window.HIRASA_CTX=`the lesson "${l.title}" in the "${t.name}" path (lesson ${t.flat.indexOf(l)+1} of ${t.flat.length})`;
-  if(!c){app.innerHTML=`<div class="wrap narrow"><a class="back" data-go="#/track/${t.id}">← ${esc(t.name)}</a><h1>${esc(l.title)}</h1><div class="banner" style="margin-top:20px;">This lesson's content couldn't be loaded.</div></div>`;return;}
+  if(!c){app.innerHTML=`<div class="wrap narrow"><a class="back" data-go="#/track/${t.id}">← ${esc(t.name)}</a><h1>${esc(l.title)}</h1><div class="banner red" style="margin-top:20px;">This lesson's file (<code>${esc(LESSON_FILE[t.id]||"lessons/")}</code>) didn't load. Start Hirasa from the full project folder, for example with <code>./start-hirasa.sh</code>.</div></div>`;return;}
   const tabs=[{id:"theory",label:"Theory",html:`<div class="prose">${md(c.theory)}</div>`}];
   if(c.commands) tabs.push({id:"commands",label:"Commands & cheat-sheet",html:`<div class="prose">${md(c.commands)}</div>`});
   if(c.lab) tabs.push({id:"lab",label:"Lab",html:`<div class="prose">${md(c.lab)}</div>${recallBox()}`});
@@ -618,5 +637,109 @@ async function pull(name){
 }
 
 /* ---------------- boot ---------------- */
-applySettings(); buildMenus(); healthPing(); render();
+/* ---------------- backup: export / import progress ---------------- */
+const BACKUP_KEYS=["hirasa_done","hirasa_profile","hirasa_activity","hirasa_scores","hirasa_daily","hirasa_set","hirasa_model"];
+const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const numObj=v=>isObj(v)&&Object.values(v).every(x=>typeof x==="number");
+const VALID={
+  hirasa_done:v=>Array.isArray(v)&&v.every(x=>typeof x==="string"),
+  hirasa_profile:isObj, hirasa_activity:numObj, hirasa_scores:numObj, hirasa_daily:isObj, hirasa_set:isObj,
+};
+function exportProgress(){
+  const data={}; BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k); if(v!==null) data[k]=v;});
+  const payload={app:"hirasa",version:1,exportedAt:new Date().toISOString(),from:location.origin,data};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+  const a=document.createElement("a"); a.href=url; a.download=`hirasa-progress-${todayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast("Progress exported");
+}
+async function importProgress(file){
+  if(!file) return;
+  if(file.size>2000000){toast("That file is too large to be a Hirasa backup");return;}
+  let p; try{p=JSON.parse(await file.text());}catch(e){toast("That isn't a valid Hirasa backup file");return;}
+  if(!isObj(p)||p.app!=="hirasa"||!isObj(p.data)){toast("That isn't a Hirasa backup file");return;}
+  const clean=cleanData(p.data);
+  if(!Object.keys(clean).length){toast("No Hirasa progress found in that file");return;}
+  if(!confirm(`Replace the progress in this browser with the backup from ${String(p.exportedAt||"").slice(0,10)||"that file"}?`)) return;
+  BACKUP_KEYS.forEach(k=>localStorage.removeItem(k));
+  Object.entries(clean).forEach(([k,v])=>localStorage.setItem(k,v));
+  await pushNow();
+  location.reload();
+}
+
+/* ---------------- file sync: progress lives in ~/.hirasa/progress.json ----------------
+   The local server (server.py) stores progress in a file, so it no longer depends on the
+   address, the browser, or the browser clearing its data. The browser copy is a cache.
+   Opened without server.py (e.g. plain http.server), Hirasa falls back to browser storage. */
+const SYNC={mode:"browser",file:null,timer:null};
+function cleanData(map){
+  const clean={}; if(!isObj(map)) return clean;
+  for(const k of BACKUP_KEYS){
+    const raw=map[k]; if(typeof raw!=="string") continue;
+    if(k==="hirasa_model"){ if(/^[\w.:\-\/]{1,100}$/.test(raw)) clean[k]=raw; continue; }
+    try{ if(VALID[k](JSON.parse(raw))) clean[k]=raw; }catch(e){}
+  }
+  return clean;
+}
+function localData(){const d={}; BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k); if(v!==null) d[k]=v;}); return d;}
+/* Merge two progress sets without losing anything: lessons are combined, best scores and
+   busiest days win; for profile/settings/model the file's version wins. */
+function mergeData(fileD,browserD){
+  const P=(m,k,d)=>{try{return m[k]!=null?JSON.parse(m[k]):d;}catch(e){return d;}};
+  const out=Object.assign({},browserD,fileD);
+  const done=[...new Set([...P(browserD,"hirasa_done",[]),...P(fileD,"hirasa_done",[])])];
+  if(done.length) out.hirasa_done=JSON.stringify(done);
+  for(const k of ["hirasa_scores","hirasa_activity"]){
+    const a=P(browserD,k,{}), b=P(fileD,k,{}), m=Object.assign({},a);
+    for(const [x,v] of Object.entries(b)) m[x]=Math.max(v,m[x]??-Infinity);
+    if(Object.keys(m).length) out[k]=JSON.stringify(m);
+  }
+  const dl=Object.assign({},P(browserD,"hirasa_daily",{}),P(fileD,"hirasa_daily",{}));
+  if(Object.keys(dl).length) out.hirasa_daily=JSON.stringify(dl);
+  return out;
+}
+async function pushNow(opts={}){
+  if(SYNC.mode!=="file") return;
+  clearTimeout(SYNC.timer); SYNC.timer=null;
+  const body=JSON.stringify({app:"hirasa",version:1,cleared:!!opts.cleared,data:opts.cleared?{}:localData()});
+  try{
+    const r=await fetch("api/progress",{method:"PUT",headers:{"Content-Type":"application/json"},body,keepalive:!!opts.keepalive});
+    if(!r.ok) throw new Error(r.status);
+  }catch(e){ if(!opts.keepalive) toast("Couldn't save progress to file. Is Hirasa still running?"); }
+}
+function scheduleSync(){ if(SYNC.mode!=="file") return; clearTimeout(SYNC.timer); SYNC.timer=setTimeout(()=>pushNow(),400); }
+window.addEventListener("pagehide",()=>{ if(SYNC.timer) pushNow({keepalive:true}); });
+async function syncFromFile(){
+  let res;
+  try{ const r=await fetch("api/progress",{cache:"no-store"}); if(!r.ok) return; res=await r.json(); }catch(e){ return; }
+  if(!isObj(res)||res.app!=="hirasa") return;
+  SYNC.mode="file"; SYNC.file=res.file||null;
+  const fileD=cleanData(res.data), browserD=cleanData(localData());
+  const firstContact=!localStorage.getItem("hirasa_synced");   // per address
+  let merged;
+  if(res.cleared) merged=fileD;                                  // a reset stays a reset
+  else if(!Object.keys(fileD).length) merged=browserD;           // empty file: keep what's here
+  else if(firstContact) merged=mergeData(fileD,browserD);        // bring old browser progress in
+  else merged=fileD;                                             // the file is the source of truth
+  BACKUP_KEYS.forEach(k=>localStorage.removeItem(k));
+  Object.entries(merged).forEach(([k,v])=>localStorage.setItem(k,v));
+  localStorage.setItem("hirasa_synced","1");
+  if(JSON.stringify(merged)!==JSON.stringify(fileD) && Object.keys(merged).length) await pushNow();
+}
+
+/* ---------------- missing-file check ---------------- */
+window.addEventListener("load",()=>{
+  const missing=[];
+  if(!SENTINEL_OK) missing.push("js/sentinel.js");
+  if(!window.HirasaAssistant) missing.push("js/assistant.js");
+  TRACKS.forEach(t=>{ if(!t.flat.some(l=>L[l.id])) missing.push(LESSON_FILE[t.id]); });
+  if(!missing.length) return;
+  const b=document.createElement("div");
+  b.className="banner red"; b.setAttribute("role","alert");
+  b.style.cssText="max-width:var(--maxw);margin:16px auto 0;";
+  b.innerHTML=`Some Hirasa files didn't load: <code>${missing.map(esc).join("</code>, <code>")}</code>. Start Hirasa from the full project folder, for example with <code>./start-hirasa.sh</code>.`;
+  document.body.insertBefore(b,$("#app"));
+});
+
+(async()=>{ await syncFromFile(); reloadState(); applySettings(); buildMenus(); healthPing(); render(); })();
 })();
