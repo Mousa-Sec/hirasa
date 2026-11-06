@@ -340,6 +340,7 @@ textarea.input{min-height:140px;resize:vertical;}
 .footer-in{max-width:var(--maxw);margin:0 auto;padding:44px 28px 30px;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;}
 .footer h5{margin:0 0 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600;}
 .footer a{display:block;color:var(--dim);font-size:14px;margin-bottom:8px;}
+.footer a.brand{display:flex;margin-bottom:0;color:var(--text);}
 .footer a:hover{color:var(--text);text-decoration:none;}
 .footer .small{font-size:12.5px;color:var(--faint);margin-top:10px;max-width:260px;}
 @media (max-width:760px){.footer-in{grid-template-columns:1fr 1fr;}}

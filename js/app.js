@@ -290,7 +290,7 @@ function viewTrack(p){
       }
       h+=`</div>`;});
   });
-  h+=`<div class="step finish"><span class="num">⚑</span><div class="s-title"><h3>${s.done===s.total?"Path complete":"Path complete"}</h3></div>
+  h+=`<div class="step ${s.done===s.total?"finish":"finish-pending"}"><span class="num">⚑</span><div class="s-title"><h3>${s.done===s.total?"Path complete":"Finish line"}</h3></div>
     <div class="s-meta">${s.done===s.total?"Every lesson done. Put it to work in a mock interview, or start the next path.":"Finish every lesson to complete this path."}</div></div>`;
   h+=`</div></div>`;
   app.innerHTML=h;
@@ -439,7 +439,7 @@ function viewProfile(){
     <div class="section-title"><span class="eyebrow">Your paths</span></div>
     <div class="list">${TRACKS.map(t=>{const s=trackStats(t);return `<button class="li" data-go="#/track/${t.id}"><span class="ic">${icon(t.icon,18)}</span><div style="flex:1;"><div class="t">${esc(t.name)}</div><div class="mini-bar" style="margin-top:8px;max-width:340px;"><i style="width:${s.pct}%"></i></div></div><span class="r">${s.done}/${s.total}</span></button>`;}).join("")}</div>
     <div class="section-title"><span class="eyebrow">Training log · last 26 weeks</span></div>
-    <div class="card">${heatmap()}<div class="faint" style="font-size:12.5px;margin-top:10px;">${quizzes} checkpoints attempted · ${dailyRight} daily challenges solved. Everything saves in this browser.</div></div>
+    <div class="card">${heatmap()}<div class="faint" style="font-size:12.5px;margin-top:10px;">${quizzes} checkpoints attempted · ${dailyRight} daily challenges solved. ${SYNC.mode==="file"?"Progress is saved to "+esc(SYNC.file||"~/.hirasa/progress.json")+" on this computer.":"Progress is saved in this browser only."}</div></div>
   </div>`;
 }
 
