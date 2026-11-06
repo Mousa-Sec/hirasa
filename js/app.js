@@ -247,7 +247,7 @@ function viewHome(){
       ${icon(t.icon)}<div class="eyebrow">${t.eyebrow}</div><h3>${esc(t.name)}</h3>
       <div class="desc">${esc(t.blurb)}</div><div class="topics">${esc(t.topics)}</div>
       <div class="mini-bar"><i style="width:${s.pct}%"></i></div>
-      <div class="pc-foot"><span>${s.done}/${s.total} lessons · helps with ${esc(t.helps)}</span><span class="go">${s.done?"Continue":"Start this path"}</span></div></button>`;}).join("")+`</div>`;
+      <div class="pc-foot"><span>${s.done}/${s.total} lessons · helps with ${esc(t.helps)}</span><span class="go">${s.done===s.total?"Review":s.done?"Continue":"Start this path"}</span></div></button>`;}).join("")+`</div>`;
   h+=`<div class="rows">
     <button class="row-link" data-go="#/onboard"><span class="q">Not sure where to start?</span><span class="a">Retake the role finder ${ARROW}</span></button>
     <button class="row-link" data-go="#/daily"><span class="q">Two minutes free?</span><span class="a">Today's daily challenge ${ARROW}</span></button>
@@ -417,7 +417,7 @@ function heatmap(){
 const MOTIV=["The expert was once a beginner who kept going.","Every log you read makes the next one faster.","Small steps every day become unstoppable momentum.","Curiosity is the whole job. Keep pulling the thread.","Understanding beats memorising. You're doing it the right way.","Attackers need one gap. You're learning to close them all."];
 function viewProfile(){
   const nm=PROFILE?.name||"Learner", li=levelInfo(), st=streak();
-  const motiv=st.current>=30?"30 days straight. You're not dabbling, you're training.":st.current>=7?"A full week. Consistency beats intensity.":st.current>=3?"Three days in a row. The habit is forming.":MOTIV[new Date().getDate()%MOTIV.length];
+  const motiv=st.current>=30?"30 days straight. You're not dabbling, you're training.":st.current>=7?"A full week. Consistency beats intensity.":st.current>=3?`${st.current} days in a row. The habit is forming.`:MOTIV[new Date().getDate()%MOTIV.length];
   const quizzes=Object.keys(SCORES).length;
   const dailyRight=Object.values(DAILY).filter(x=>x&&x.correct).length;
   app.innerHTML=`<div class="wrap narrow">

@@ -9,7 +9,17 @@
 
 **A free, local-first blue-team learning platform.** Learn defensive security from the
 fundamentals to SOC and DFIR work, with an AI coach (Sentinel) that runs on your own
-machine through Ollama. No accounts, no tracking: progress stays in your browser.
+machine through Ollama. No accounts, no tracking: your progress
+stays on your computer.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Home: your paths, streak and rank](assets/screenshots/home.png) | ![A lesson with the Next and Mark complete bar beside Ask Sentinel](assets/screenshots/lesson.png) |
+| **Home:** your paths, streak, XP and chess rank | **Lessons:** theory, commands, lab and checkpoint, with Sentinel one click away |
+| ![The Blue Team learning path roadmap](assets/screenshots/roadmap.png) | ![Analyst profile with the chess promotion path and training log](assets/screenshots/profile.png) |
+| **Paths:** a step-by-step roadmap, from foundations to applied work | **Profile:** promotions from Pawn to Queen, streaks and a training log |
 
 ## What's inside
 | Path | Lessons | Covers |
@@ -88,6 +98,9 @@ The code is open; the identity is not. **"Hirasa", the Hirasa logo and the "Sent
 coach name are not covered by the licence** (Apache 2.0, Section 6). Forks and modified
 versions are welcome but must use a different name and must not suggest they are the
 original Hirasa or were made by its author.
+
+## Security
+Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md).
 
 ## Author
 Created by **Mousa Abu Aitah** ([@Mousa-Sec](https://github.com/Mousa-Sec)) · © 2026
