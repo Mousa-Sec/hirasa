@@ -517,6 +517,9 @@ Sentinel is an AI coach that runs **on your own machine** through Ollama. It kno
 ## Your data
 Progress, streaks, scores and settings are stored in this browser only. There are no accounts and no tracking.
 
+## Who made it
+Hirasa was created by **Mousa Abu Aitah**, a cybersecurity student at Heriot-Watt University Dubai. The code is open source under the Apache License 2.0; the Hirasa name and logo are not licensed for reuse.
+
 ## Where the content comes from
 Lessons are written for Hirasa and grounded in public standards (NIST, OWASP, IETF RFCs, MITRE ATT&CK) and vendor documentation. See **Data sources & credits** for licences and attributions.`)}</div>
     <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;"><button class="btn" data-go="#/">Go to your paths</button><button class="btn ghost" data-go="#/credits">Data sources &amp; credits</button></div></div>`;

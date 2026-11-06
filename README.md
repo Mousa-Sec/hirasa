@@ -48,7 +48,21 @@ lessons/*.js        lesson content (markdown in JSON)
 simulator.html      interactive network simulator
 ```
 
-## Content & licensing
+## Content & sources
 Lessons are written for Hirasa and grounded in public standards (NIST, OWASP, IETF RFCs,
 MITRE ATT&CK) and vendor documentation. No content from paid courses or proprietary
 training platforms is used. See [CREDITS.md](CREDITS.md).
+
+## Licence
+Hirasa is open source under the **[Apache License 2.0](LICENSE)**. You're free to use,
+study, modify and share it. If you redistribute it, modified or not, you must keep the
+copyright notice and the [NOTICE](NOTICE) file, and state what you changed.
+
+## The Hirasa name
+The code is open; the identity is not. **"Hirasa", the Hirasa logo and the "Sentinel"
+coach name are not covered by the licence** (Apache 2.0, Section 6). Forks and modified
+versions are welcome but must use a different name and must not suggest they are the
+original Hirasa or were made by its author.
+
+## Author
+Created by **Mousa Abu Aitah** ([@Mousa-Sec](https://github.com/Mousa-Sec)) · © 2026
