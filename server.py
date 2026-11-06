@@ -134,7 +134,8 @@ def make_handler(store: Store, port: int):
 
         # ---- helpers -------------------------------------------------------
         def end_headers(self):
-            self.send_header("Cache-Control", "no-cache")
+            # Never cache: files are tiny and local, and updates must show on a normal reload.
+            self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             super().end_headers()
@@ -166,6 +167,7 @@ def make_handler(store: Store, port: int):
                 return self._json(200, doc)
             if any(part.startswith(".") for part in path.split("/") if part):
                 return self.send_error(404)
+            del self.headers["If-Modified-Since"]  # always send the current file, never "304 not modified"
             return super().do_GET()
 
         def do_HEAD(self):
