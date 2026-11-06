@@ -26,10 +26,11 @@ Rules: teach by guiding, not by dumping answers. Keep replies to 2-5 short sente
   .hz-msg.s{align-self:flex-start;background:var(--bg,#0a0a0b);border:1px solid var(--border,#232328);border-top-left-radius:2px;}
   .hz-msg.u{align-self:flex-end;background:var(--accent-soft,rgba(242,169,59,.12));border:1px solid var(--accent-line,rgba(242,169,59,.35));border-top-right-radius:2px;}
   .hz-msg .r{font-family:var(--fm,monospace);font-size:10px;letter-spacing:.06em;color:var(--faint,#62626b);margin-bottom:4px;}
-  .hz-in{display:flex;gap:9px;padding:14px;border-top:1px solid var(--border,#232328);}
-  .hz-in textarea{flex:1;resize:none;background:var(--bg,#0a0a0b);border:1px solid var(--border,#232328);border-radius:8px;color:var(--text,#ededef);font-family:var(--font,Inter,sans-serif);font-size:14px;padding:10px 12px;min-height:42px;max-height:110px;}
+  .hz-in{display:flex;align-items:flex-end;gap:9px;padding:14px 14px 6px;border-top:1px solid var(--border,#232328);}
+  .hz-hint{padding:0 14px 12px;font-size:11.5px;color:var(--faint,#6b6b74);}
+  .hz-in textarea{flex:1;resize:none;background:var(--bg,#0a0a0b);border:1px solid var(--border,#232328);border-radius:8px;color:var(--text,#ededef);font-family:var(--font,Inter,sans-serif);font-size:14.5px;line-height:1.5;padding:10px 12px;min-height:96px;max-height:45vh;overflow-y:auto;}
   .hz-in textarea:focus{outline:none;border-color:var(--accent-line,rgba(242,169,59,.35));}
-  .hz-send{background:var(--accent,#f2a93b);color:var(--accent-ink,#1a1206);font-weight:600;border:none;border-radius:8px;padding:0 16px;font-size:14px;cursor:pointer;}
+  .hz-send{background:var(--accent,#f2a93b);color:var(--accent-ink,#1a1206);font-weight:600;border:none;border-radius:8px;padding:0 16px;height:42px;font-size:14px;cursor:pointer;}
   .hz-send:disabled{opacity:.5;cursor:not-allowed;}
   .hz-think{display:inline-flex;gap:4px;align-items:center;}
   .hz-think i{width:5px;height:5px;border-radius:50%;background:var(--faint,#62626b);animation:hzbl 1.2s infinite;}
@@ -48,8 +49,9 @@ Rules: teach by guiding, not by dumping answers. Keep replies to 2-5 short sente
     <div class="hz-hd"><span class="ttl">🛡️ Ask Sentinel <span class="md" id="hzModel"></span></span>
       <button class="x" id="hzClose">×</button></div>
     <div class="hz-log" id="hzLog"></div>
-    <div class="hz-in"><textarea id="hzInput" placeholder="Ask anything about this…" rows="1"></textarea>
-      <button class="hz-send" id="hzSend">Send</button></div>`;
+    <div class="hz-in"><textarea id="hzInput" placeholder="Ask anything about this…" rows="4" aria-label="Message Sentinel"></textarea>
+      <button class="hz-send" id="hzSend">Send</button></div>
+    <div class="hz-hint">Enter to send · Shift+Enter for a new line</div>`;
   document.body.appendChild(dr);
 
   const log=dr.querySelector("#hzLog"), input=dr.querySelector("#hzInput"), send=dr.querySelector("#hzSend");
@@ -75,7 +77,7 @@ Rules: teach by guiding, not by dumping answers. Keep replies to 2-5 short sente
   async function ask(text){
     if(!text.trim()||!window.Sentinel)return;
     bubble("u",text);history.push({role:"user",content:text});
-    input.value="";send.disabled=true;
+    input.value="";autosize();send.disabled=true;
     const th=thinking();
     try{
       const reply=await Sentinel.chat(sysPrompt(),history);
@@ -87,7 +89,16 @@ Rules: teach by guiding, not by dumping answers. Keep replies to 2-5 short sente
   }
   send.onclick=()=>ask(input.value);
   input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask(input.value);}});
+  // grow with the text (CSS caps it at 45% of the screen, then it scrolls)
+  function autosize(){input.style.height="auto";input.style.height=input.scrollHeight+2+"px";}
+  input.addEventListener("input",autosize);
 
-  function seed(text){open(); input.value=text; input.focus();}
+  function seed(text){
+    open(); input.value=text; autosize(); input.focus();
+    // pre-select the "(write … here)" placeholder so the learner can type straight over it
+    const m=text.match(/\(write[^)]*here\)/);
+    if(m){ input.setSelectionRange(m.index,m.index+m[0].length); }
+    else { input.setSelectionRange(text.length,text.length); }
+  }
   window.HirasaAssistant={open,close,seed};
 })();
