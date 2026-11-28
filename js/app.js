@@ -407,10 +407,14 @@ function heatmap(){
   const start=new Date(today);start.setDate(start.getDate()-(weeks*7-1));start.setDate(start.getDate()-start.getDay());
   const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const col=c=>c<=0?"var(--border)":c===1?"rgba(242,169,59,.35)":c===2?"rgba(242,169,59,.6)":c===3?"rgba(242,169,59,.82)":"var(--accent)";
-  let d=new Date(start),cols="",months="",last=-1;
+  let d=new Date(start),cols="",labels=[],last=-1;
   while(d<=today){const first=new Date(d);let cells="";
     for(let i=0;i<7;i++){if(d>today)cells+='<div class="hm-cell" style="background:transparent"></div>';else{const k=dateKey(d),n=ACT[k]||0;cells+=`<div class="hm-cell" title="${k}: ${n} activit${n===1?"y":"ies"}" style="background:${col(n)}"></div>`;}d=new Date(d);d.setDate(d.getDate()+1);}
-    cols+=`<div class="hm-col">${cells}</div>`;const m=first.getMonth();months+=`<span>${m!==last?M[m]:""}</span>`;last=m;}
+    cols+=`<div class="hm-col">${cells}</div>`;const m=first.getMonth();labels.push(m!==last?M[m]:"");last=m;}
+  // Labels need ~3 columns of room; if the first month only gets a sliver, drop it so it can't collide with the next.
+  const nextAt=labels.findIndex((l,i)=>i>0&&l);
+  if(labels[0]&&nextAt>0&&nextAt<3) labels[0]="";
+  const months=labels.map(l=>`<span>${l}</span>`).join("");
   return `<div class="hm-wrap"><div class="hm-days"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div><div><div class="hm-months">${months}</div><div class="hm">${cols}</div></div></div>
     <div class="legend">Less ${[0,1,2,3,4].map(n=>`<i style="background:${col(n)}"></i>`).join("")} More</div>`;
 }
